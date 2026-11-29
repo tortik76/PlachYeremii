@@ -1,7 +1,7 @@
 // Recording attempts, mastery updates and spaced-repetition scheduling. SERVER ONLY.
 import { createEmptyCard, fsrs, Rating, type Card, type Grade } from "ts-fsrs";
 import { get, j, run, uid } from "./db";
-import { bktUpdate, BKT } from "./mastery";
+import { bktUpdate, BKT, EVIDENCE } from "./mastery";
 import { DAY } from "./constants";
 
 const scheduler = fsrs({ enable_fuzz: true });
@@ -20,6 +20,8 @@ export function recordAttempt(o: {
   durationS?: number | null;
   updateMastery?: boolean;
   partial?: number;
+  /** Partial credit (0..1) for a correct answer that took effort, e.g. a flashcard rated "Hard". */
+  credit?: number;
 }) {
   const now = Date.now();
   run(
@@ -30,7 +32,8 @@ export function recordAttempt(o: {
   if (!o.skillId || o.updateMastery === false) return null;
   const prev = get<{ p: number; n: number }>("SELECT p, n FROM mastery WHERE student_id = ? AND skill_id = ?", o.studentId, o.skillId);
   const before = prev?.p ?? BKT.prior;
-  const after = bktUpdate(before, o.correct, o.hintLevel ?? 0, o.partial);
+  // Weighted by evidence type: graded code moves mastery most, quick quizzes less, self-rated flashcards least.
+  const after = bktUpdate(before, o.correct, o.hintLevel ?? 0, o.partial, { ...EVIDENCE[o.kind], credit: o.credit });
   run(
     "INSERT INTO mastery VALUES (?,?,?,?,?) ON CONFLICT(student_id, skill_id) DO UPDATE SET p = excluded.p, n = mastery.n + 1, updated_at = excluded.updated_at",
     o.studentId, o.skillId, after, 1, now,

@@ -97,7 +97,15 @@ export function Workspace({ a, studentId, initialCode, initial, chatId: initialC
         setNotice({ tone: "warn", text: "Your code changed while the previous version was being verified. Run tests again for the latest version." });
         return;
       }
-      setOut({ ...o, results: r.results });
+      // The server's pass/fail is authoritative. Its error text is terse ("AssertionError"), so when the browser run
+      // agrees that a test failed, keep the browser's detailed message (e.g. "expected 6, got 4").
+      setOut({
+        ...o,
+        results: r.results.map((s, i) => {
+          const local = o.results[i];
+          return !s.passed && local && local.name === s.name && !local.passed && local.error ? { ...s, error: local.error } : s;
+        }),
+      });
       if (r.allPassed) {
         if (r.firstCompletion) {
           setCompleted(true);

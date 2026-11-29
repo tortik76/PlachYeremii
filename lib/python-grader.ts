@@ -45,6 +45,27 @@ grade(__source, json.loads(__tests))
 `;
 
 let active = 0;
+const MAX_ACTIVE = 2;
+const MAX_WAIT_MS = 45_000;
+const waiting: (() => void)[] = [];
+
+/** Wait for one of the MAX_ACTIVE verifier slots instead of failing at once, so a class pressing Run together queues up. */
+async function acquireSlot() {
+  if (active < MAX_ACTIVE) { active++; return; }
+  await new Promise<void>((resolve, reject) => {
+    const wake = () => { clearTimeout(timer); active++; resolve(); };
+    const timer = setTimeout(() => {
+      const i = waiting.indexOf(wake);
+      if (i >= 0) waiting.splice(i, 1);
+      reject(Response.json({ error: "Code verification is busy. Please retry shortly." }, { status: 429 }));
+    }, MAX_WAIT_MS);
+    waiting.push(wake);
+  });
+}
+function releaseSlot() {
+  active--;
+  waiting.shift()?.();
+}
 const ASSETS = new Map([
   ["/pyodide.js", "text/javascript"],
   ["/pyodide.asm.js", "text/javascript"],
@@ -55,11 +76,10 @@ const ASSETS = new Map([
 
 /** Re-execute canonical tests in a fresh, server-controlled browser, never Node Python. */
 export async function verifyPython(code: string, tests: PythonTest[]): Promise<VerifiedResult[]> {
-  if (active >= 2) throw Response.json({ error: "Code verification is busy. Please retry shortly." }, { status: 429 });
   if (!tests.length || tests.length > 30 || tests.some(t => typeof t.name !== "string" || typeof t.code !== "string" || t.code.length > 10000)) {
     throw Response.json({ error: "This assignment has invalid verification tests. Contact your teacher." }, { status: 422 });
   }
-  active++;
+  await acquireSlot();
   let browser: Browser | undefined;
   const deadline = setTimeout(() => { void browser?.close().catch(() => {}); }, 30000);
   try {
@@ -117,6 +137,6 @@ export async function verifyPython(code: string, tests: PythonTest[]): Promise<V
   } finally {
     clearTimeout(deadline);
     await browser?.close().catch(() => {});
-    active--;
+    releaseSlot();
   }
 }

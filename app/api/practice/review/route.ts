@@ -11,6 +11,7 @@ export const POST = route(async (req: Request) => {
   const item = get<{ skill_id: string | null }>("SELECT skill_id FROM items WHERE id = ?", itemId);
   if (!item) return bad("Card not found", 404);
   const res = reviewItem(user.id, itemId, r);
-  recordAttempt({ studentId: user.id, kind: "review", skillId: item.skill_id, correct: r >= 3, itemId, updateMastery: true });
+  // "Hard" (2) means recalled with effort: a success with partial credit. Only "Again" (1) is a miss.
+  recordAttempt({ studentId: user.id, kind: "review", skillId: item.skill_id, correct: r >= 2, credit: r === 2 ? 0.5 : undefined, itemId, updateMastery: true });
   return ok(res);
 });

@@ -11,8 +11,8 @@ export type Citation = { n: number; title: string; page: number; heading: string
 export type GuardInfo = { checked: boolean; leaked: boolean; regenerated: number; reason?: string };
 
 export function assignmentSecret(id: string) {
-  return get<{ id: string; title: string; skill_id: string; prompt_md: string; solution: string; solution_notes: string; policy: string; class_id: string }>(
-    "SELECT id, title, skill_id, prompt_md, solution, solution_notes, policy, class_id FROM assignments WHERE id = ?",
+  return get<{ id: string; title: string; skill_id: string; prompt_md: string; starter: string | null; solution: string; solution_notes: string; policy: string; class_id: string }>(
+    "SELECT id, title, skill_id, prompt_md, starter, solution, solution_notes, policy, class_id FROM assignments WHERE id = ?",
     id,
   );
 }
