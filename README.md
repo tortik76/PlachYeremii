@@ -17,15 +17,6 @@ npm install
 npm run dev        # development: http://localhost:3000 (pages compile on first visit)
 ```
 
-For a presentation, run the faster production build instead (stop any running `npm run dev` first; both use port 3000):
-
-```bash
-npm run build
-npm start          # http://localhost:3000
-```
-
-Then click through the main pages once (example student → Tutor → an assignment, example teacher → Overview) so the first loads are warm. To start from clean example data, delete the `data` folder before starting; it is recreated on the next run.
-
 On the landing page, **I'm a student** / **I'm a teacher** asks for your name, then **Continue** creates a new, completely blank account, or signs you back into yours if you used that name before. No email or password is needed. Below them, two small links open the pre-made example accounts.
 
 | Button | Account | Contents |
@@ -82,7 +73,7 @@ AI: **DeepSeek V4.1 Flash** (`deepseek-v4.1-flash`) through the PERUN gateway. E
 
 ```
 Next.js 15 (App Router, TS) · Tailwind 4 · SQLite (node:sqlite)
-├─ lib/ai.ts         DeepSeek client: JSON mode, streaming, retries, timeouts, a 6-slot concurrency limiter (gateway allows 8)
+├─ lib/ai.ts         DeepSeek client: JSON mode, streaming, retries, a 6-slot concurrency limiter (gateway allows 8)
 ├─ lib/tutor.ts      Pedagogy engine + RAG + guardrail (second model call audits every reply when a secret solution exists, then regenerates)
 ├─ lib/prompts.ts    All prompts: tutor modes, hint levels, tagging, grading, generators, teacher AI
 ├─ lib/mastery.ts    Bayesian Knowledge Tracing (hint partial credit, partial evidence from passed tests), hint gates, mode selection
@@ -108,5 +99,4 @@ Design rules from the research, as implemented:
 - Demo reset is disabled by default. Enable it only for a disposable demo server by setting the **server environment variable** `ENABLE_DEMO_RESET=true` (not just an entry in `perun.env`, which is read only for AI credentials). Even then, only the teacher role can use reset. Demo role buttons are not production authentication.
 - `deepseek-v4.1-flash` is **text-only** on this gateway, so photos are OCR'd in the browser with Tesseract.js (English) and the student can correct the transcript before the AI sees it. Handwriting OCR quality varies.
 - Pyodide and Tesseract load from jsDelivr on first use, so the browser needs internet access.
-- AI requests time out after 40 s (30 s until a streamed answer starts) so pages never hang for minutes; override with the `AI_TIMEOUT_MS` / `AI_STREAM_TIMEOUT_MS` environment variables. The gateway allows 8 parallel requests per key; under heavy load students may briefly see "The AI is busy right now" and should retry.
-- Demo auth is only a cookie: entering a name creates that account or signs into the existing one with that name, with no password, so anyone who knows a name can open that account. It is fine for a demo, not for real student data. Real authentication, row-level security, i18n (HU/EN) and an LMS integration are next steps.
+- Demo auth is a cookie set when you enter a name or open an example account. Real authentication, row-level security, i18n (HU/EN) and an LMS integration are next steps.
