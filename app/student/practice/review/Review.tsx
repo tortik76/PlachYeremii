@@ -82,7 +82,7 @@ export function Review({ setId }: { setId: string | null }) {
         <h1 className="text-xl font-semibold tracking-tight">{mode === "new" ? "Learn new cards" : mode === "set" ? "Flashcards" : "Spaced review"}</h1>
         {cards && cards.length > 0 && !done && <span className="ml-auto text-[13px] text-muted">{Math.min(i + 1, cards.length)} / {cards.length}</span>}
       </div>
-      {cards && cards.length > 0 && <Bar value={Math.min(1, i / cards.length)} color="#8b7bff" className="mb-8" />}
+      {cards && cards.length > 0 && <Bar value={Math.min(1, i / cards.length)} color="#1f3d33" className="mb-8" />}
 
       {err && <p className="text-sm text-bad">{err}</p>}
       {!cards && !err && (
@@ -96,8 +96,8 @@ export function Review({ setId }: { setId: string | null }) {
 
       {card && !done && (
         <div key={card.id + i} className="animate-rise">
-          <div className="relative min-h-[300px] rounded-3xl border border-line bg-surface p-8 sm:p-10">
-            {mode === "new" && <span className="absolute right-5 top-5 rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-medium text-accent-strong">New</span>}
+          <div className="relative min-h-[300px] rounded-2xl border border-line bg-surface p-8 sm:p-10">
+            {mode === "new" && <span className="absolute right-5 top-5 rounded-md bg-accent-soft px-2.5 py-0.5 text-[11px] font-medium text-accent">New</span>}
             <div className="text-[11.5px] uppercase tracking-wider text-faint">Question</div>
             <Markdown className="mt-3 text-[18px] leading-relaxed">{card.prompt}</Markdown>
             {shown ? (
@@ -119,7 +119,7 @@ export function Review({ setId }: { setId: string | null }) {
             ) : (
               <div className="grid grid-cols-4 gap-2">
                 {RATINGS.map((r) => (
-                  <button key={r.r} disabled={busy} onClick={() => rate(r.r)} className={clsx("rounded-2xl border border-line bg-surface px-2 py-3 text-center transition-colors disabled:opacity-50", r.cls)}>
+                  <button key={r.r} disabled={busy} onClick={() => rate(r.r)} className={clsx("rounded-xl border border-line bg-surface px-2 py-3 text-center transition-colors disabled:opacity-50", r.cls)}>
                     <div className="text-[14px] font-medium">{r.label}</div>
                     <div className="text-[11px] text-faint">
                       {r.sub} · {r.key}

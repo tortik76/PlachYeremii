@@ -169,7 +169,7 @@ function MaterialRow({ m, mine, onCreate, onDeleted }: { m: Mat; mine: boolean; 
           <MoreHorizontal className="h-4 w-4" />
         </button>
         {open && (
-          <div className="absolute right-0 top-full z-20 mt-1 w-56 overflow-hidden rounded-xl border border-line bg-surface-2 py-1 shadow-2xl animate-fade-in">
+          <div className="absolute right-0 top-full z-20 mt-1 w-56 overflow-hidden rounded-lg border border-line bg-surface py-1 shadow-pop animate-fade-in">
             {[
               { k: "flashcards" as const, icon: Layers, label: "Make flashcards" },
               { k: "quiz" as const, icon: ListChecks, label: "Make a practice quiz" },

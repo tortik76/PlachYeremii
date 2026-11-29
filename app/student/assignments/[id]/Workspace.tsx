@@ -130,7 +130,7 @@ export function Workspace({ a, studentId, initialCode, initial, chatId: initialC
     try {
       const r = await api<{ chatId: string; message: ChatMsg; allowed: number }>("/api/tutor/hint", { assignmentId: a.id, level, code, tests: testsSummary(out) });
       setChatId(r.chatId);
-      setMessages((m) => [...m, { id: "hr" + Date.now(), role: "user", content: `💡 Hint ${level}, please` }, r.message]);
+      setMessages((m) => [...m, { id: "hr" + Date.now(), role: "user", content: `Hint ${level}, please` }, r.message]);
       setHintUsed((h) => Math.max(h, level));
       setAllowed(r.allowed);
     } catch (e) {
@@ -163,7 +163,7 @@ export function Workspace({ a, studentId, initialCode, initial, chatId: initialC
   const days = Math.ceil((a.dueAt - Date.now()) / 86_400_000);
 
   const tutorPanel = (
-    <div className="flex h-full min-h-0 flex-col rounded-2xl border border-line bg-surface">
+    <div className="flex h-full min-h-0 flex-col rounded-xl border border-line bg-surface">
       {/* Hint ladder */}
       <div className="border-b border-line-soft p-4">
         <div className="mb-2.5 flex items-center justify-between">
@@ -184,10 +184,10 @@ export function Workspace({ a, studentId, initialCode, initial, chatId: initialC
                 title={unlocked ? h.name : `Unlocks ${h.unlock}`}
                 className={clsx(
                   "flex flex-col items-start gap-0.5 rounded-xl border px-2.5 py-2 text-left transition-colors",
-                  used ? "border-warn/30 bg-warn-soft" : unlocked ? "border-accent/40 bg-accent-soft hover:bg-accent/20" : "border-line-soft bg-bg-soft opacity-60",
+                  used ? "border-warn/30 bg-warn-soft" : unlocked ? "border-accent/40 bg-accent-soft hover:bg-accent/20" : "border-line-soft bg-surface-2 opacity-60",
                 )}
               >
-                <span className={clsx("flex items-center gap-1 text-[11px] font-semibold", used ? "text-warn" : unlocked ? "text-accent-strong" : "text-faint")}>
+                <span className={clsx("flex items-center gap-1 text-[11px] font-semibold", used ? "text-warn" : unlocked ? "text-accent" : "text-faint")}>
                   {unlocked ? <Lightbulb className="h-3 w-3" /> : <Lock className="h-3 w-3" />} Hint {h.level}
                 </span>
                 <span className="text-[11px] leading-tight text-muted">{h.name}</span>
@@ -207,7 +207,7 @@ export function Workspace({ a, studentId, initialCode, initial, chatId: initialC
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
         {messages.length === 0 && (
           <div className="pt-6 text-center">
-            <Sparkles className="mx-auto mb-2 h-5 w-5 text-accent-strong" />
+            <Sparkles className="mx-auto mb-2 h-5 w-5 text-accent" />
             <div className="text-[13.5px] font-medium">Your tutor</div>
             <p className="mx-auto mt-1 max-w-[260px] text-[12.5px] text-muted">Tell me what you've tried or what confuses you. I can see your code and test results.</p>
           </div>
@@ -223,7 +223,7 @@ export function Workspace({ a, studentId, initialCode, initial, chatId: initialC
         <div ref={bottom} />
       </div>
       <div className="border-t border-line-soft p-3">
-        <div className="flex items-end gap-2 rounded-xl border border-line bg-bg-soft p-1.5 focus-within:border-accent/50">
+        <div className="flex items-end gap-2 rounded-xl border border-line bg-surface-2 p-1.5 focus-within:border-accent/50">
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -269,7 +269,7 @@ export function Workspace({ a, studentId, initialCode, initial, chatId: initialC
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className={clsx("flex min-h-0 flex-col gap-4 overflow-y-auto pb-2", tab !== "code" && "hidden lg:flex")}>
           {/* task */}
-          <div className="rounded-2xl border border-line bg-surface">
+          <div className="rounded-xl border border-line bg-surface">
             <button onClick={() => setTaskOpen((o) => !o)} className="flex w-full items-center justify-between px-5 py-3.5 text-left">
               <span className="text-[13px] font-medium text-fg-soft">Task</span>
               <ChevronDown className={clsx("h-4 w-4 text-faint transition-transform", taskOpen && "rotate-180")} />
@@ -278,7 +278,7 @@ export function Workspace({ a, studentId, initialCode, initial, chatId: initialC
           </div>
 
           {/* editor */}
-          <div className="rounded-2xl border border-line bg-surface">
+          <div className="rounded-xl border border-line bg-surface">
             <div className="flex items-center justify-between border-b border-line-soft px-4 py-2">
               <span className="font-mono text-[12px] text-muted">solution.py</span>
               <button
@@ -293,7 +293,7 @@ export function Workspace({ a, studentId, initialCode, initial, chatId: initialC
               <span>{draft.status === "error" ? (draft.localSafe ? "Server save failed. Unsaved changes are stored on this device." : "Save failed. Changes are not saved on this device.") : draft.status === "saved" ? "Saved to server" : draft.localSafe ? "Unsaved changes stored on this device. Saving to server…" : "Unsaved changes. Local recovery is unavailable."}</span>
               {draft.status === "error" && <button type="button" onClick={draft.retry} className="font-medium underline">Retry save</button>}
             </div>
-            <div className="bg-bg-soft/60">
+            <div className="bg-surface-2/60">
               <CodeEditor value={code} onChange={setCode} />
             </div>
             <div className="relative flex items-center justify-between gap-3 border-t border-line-soft px-4 py-3">
@@ -304,7 +304,7 @@ export function Workspace({ a, studentId, initialCode, initial, chatId: initialC
                 <Play className="h-4 w-4" /> Run tests
               </Button>
               {asking && (
-                <div className="absolute bottom-full right-3 z-20 mb-2 w-[300px] rounded-2xl border border-line bg-surface-2 p-4 shadow-2xl animate-rise">
+                <div className="absolute bottom-full right-3 z-20 mb-2 w-[300px] rounded-xl border border-line bg-surface-2 p-4 shadow-pop animate-rise">
                   <div className="text-[13.5px] font-medium">How sure are you that it passes?</div>
                   <div className="mt-0.5 text-[11.5px] text-muted">Rating your confidence trains your sense of what you really know.</div>
                   <div className="mt-3 grid grid-cols-2 gap-1.5">
@@ -325,18 +325,18 @@ export function Workspace({ a, studentId, initialCode, initial, chatId: initialC
           {/* results */}
           {notice && (
             <div className={clsx("flex gap-3 rounded-xl border px-4 py-3 text-[13px] animate-rise", notice.tone === "warn" ? "border-warn/30 bg-warn-soft text-fg-soft" : "border-accent/30 bg-accent-soft text-fg-soft")}>
-              {notice.tone === "warn" ? <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warn" /> : <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent-strong" />}
+              {notice.tone === "warn" ? <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warn" /> : <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" />}
               {notice.text}
             </div>
           )}
           {err && <div className="rounded-xl bg-bad-soft px-4 py-2.5 text-[13px] text-bad">{err}</div>}
           {out && (
-            <div className="rounded-2xl border border-line bg-surface p-4 animate-rise">
+            <div className="rounded-xl border border-line bg-surface p-4 animate-rise">
               <div className="mb-3 flex items-center justify-between">
                 <div className="text-[13px] font-medium">
                   Tests · <span className={passed === a.tests.length ? "text-good" : "text-fg-soft"}>{passed}/{a.tests.length} passing</span>
                 </div>
-                <Bar value={passed / a.tests.length} className="ml-4 max-w-[160px]" color={passed === a.tests.length ? "#3ccf8e" : "#8b7bff"} />
+                <Bar value={passed / a.tests.length} className="ml-4 max-w-[160px]" color={passed === a.tests.length ? "#2f6b4f" : "#1f3d33"} />
               </div>
               {out.error && (
                 <div className="mb-3 rounded-lg border border-bad/25 bg-bad-soft px-3 py-2 font-mono text-[12px] text-bad">{out.error}</div>
@@ -353,7 +353,7 @@ export function Workspace({ a, studentId, initialCode, initial, chatId: initialC
                 ))}
               </div>
               {out.stdout && (
-                <div className="mt-3 rounded-lg bg-bg-soft p-3">
+                <div className="mt-3 rounded-lg bg-surface-2 p-3">
                   <div className="mb-1 flex items-center gap-1.5 text-[11px] text-faint">
                     <Terminal className="h-3 w-3" /> Printed output
                   </div>
@@ -398,13 +398,13 @@ function CompletionModal({ data, a, onClose }: { data: { before: number; after: 
   return (
     <Modal open={!!data} onClose={onClose} title="">
       <div className="-mt-6 text-center">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-good-soft">
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl bg-good-soft">
           <CheckCircle2 className="h-8 w-8 text-good" />
         </div>
         <h2 className="text-xl font-semibold">All tests pass!</h2>
         <p className="mt-1 text-[13.5px] text-muted">You solved it yourself. That's what makes it stick.</p>
       </div>
-      <div className="mt-6 rounded-xl border border-line bg-bg-soft p-4">
+      <div className="mt-6 rounded-xl border border-line bg-surface-2 p-4">
         <div className="mb-2 flex justify-between text-[12.5px]">
           <span className="text-muted">{a.skillName} mastery</span>
           <span className="font-medium">

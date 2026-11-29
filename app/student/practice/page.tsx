@@ -23,8 +23,9 @@ export default async function Practice() {
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Practice" subtitle="Pulling knowledge out of memory, spaced over days, is the most reliable way to remember it." />
 
-      <Link href="/student/practice/review" className="group mb-8 flex items-center gap-5 rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/[0.12] via-surface to-surface p-6 transition-colors hover:border-accent/60">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-white">
+      <Link href="/student/practice/review" className="group relative mb-8 flex items-center gap-5 overflow-hidden rounded-xl border border-line bg-surface p-6 transition-colors hover:border-accent/40">
+        <span className="absolute inset-y-0 left-0 w-[3px] bg-accent" aria-hidden />
+        <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-line bg-surface-2 text-accent">
           <Layers className="h-7 w-7" />
         </div>
         <div className="flex-1">
@@ -42,8 +43,8 @@ export default async function Practice() {
           <div className="mb-3 text-[12px] font-medium uppercase tracking-[0.08em] text-muted">From your teacher</div>
           <Card className="divide-y divide-line-soft">
             {sets.map((s) => (
-              <Link key={s.id} href={`/student/practice/quiz/${s.id}`} className="group flex items-center gap-4 px-5 py-4 first:rounded-t-2xl last:rounded-b-2xl hover:bg-surface-2">
-                <ListChecks className="h-[18px] w-[18px] text-faint group-hover:text-accent-strong" />
+              <Link key={s.id} href={`/student/practice/quiz/${s.id}`} className="group flex items-center gap-4 px-5 py-4 first:rounded-t-xl last:rounded-b-xl hover:bg-surface-2">
+                <ListChecks className="h-[18px] w-[18px] text-faint group-hover:text-accent" />
                 <div className="flex-1">
                   <div className="text-[14.5px] font-medium">{s.title}</div>
                   <div className="text-[12.5px] text-muted">{s.total} questions</div>
@@ -77,7 +78,7 @@ export default async function Practice() {
         <div className="mb-3 text-[12px] font-medium uppercase tracking-[0.08em] text-muted">Measure your progress</div>
         <Card className="p-5">
           <div className="flex items-start gap-3">
-            <FlaskConical className="mt-0.5 h-[18px] w-[18px] text-accent-strong" />
+            <FlaskConical className="mt-0.5 h-[18px] w-[18px] text-accent" />
             <div className="flex-1">
               <div className="text-[14.5px] font-medium">Before & after tests</div>
               <p className="mt-0.5 text-[13px] text-muted">Take a short test before a topic and again after. The difference is your real learning gain.</p>
@@ -112,7 +113,7 @@ export default async function Practice() {
               <Link
                 key={s.id}
                 href={s.kind === "flashcards" ? `/student/practice/review?set=${s.id}` : `/student/practice/quiz/${s.id}`}
-                className="group flex items-center gap-4 px-5 py-3.5 first:rounded-t-2xl last:rounded-b-2xl hover:bg-surface-2"
+                className="group flex items-center gap-4 px-5 py-3.5 first:rounded-t-xl last:rounded-b-xl hover:bg-surface-2"
               >
                 {s.kind === "flashcards" ? <Layers className="h-4 w-4 text-faint" /> : <Sparkles className="h-4 w-4 text-faint" />}
                 <span className="flex-1 text-[14px]">{s.title}</span>

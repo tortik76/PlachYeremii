@@ -132,7 +132,7 @@ export function UploadModal({ open, onClose, onDone, classId, teacher }: { open:
           {stage && (
             <div>
               <div className="mb-2 text-[12.5px] text-muted">{stage}…</div>
-              <Bar value={stage.startsWith("Reading text") ? Math.max(0.05, p) : 0.6} color="#8b7bff" className={stage.startsWith("Reading text") ? "" : "animate-pulse-soft"} />
+              <Bar value={stage.startsWith("Reading text") ? Math.max(0.05, p) : 0.6} color="#1f3d33" className={stage.startsWith("Reading text") ? "" : "animate-pulse-soft"} />
             </div>
           )}
           {err && <p className="text-sm text-bad">{err}</p>}

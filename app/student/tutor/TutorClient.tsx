@@ -41,7 +41,7 @@ function Dropdown<T extends string>({ value, options, onChange, label, align = "
         <span className="text-faint">{label}</span> <span className="font-medium text-fg-soft">{cur?.label}</span> <ChevronDown className="h-3.5 w-3.5" />
       </button>
       {open && (
-        <div className={clsx("absolute bottom-full z-30 mb-2 max-h-80 w-64 overflow-y-auto rounded-xl border border-line bg-surface-2 p-1 shadow-2xl animate-fade-in", align === "right" ? "right-0" : "left-0")}>
+        <div className={clsx("absolute bottom-full z-30 mb-2 max-h-80 w-64 overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-pop animate-fade-in", align === "right" ? "right-0" : "left-0")}>
           {options.map((o) => (
             <button
               key={o.id}
@@ -161,7 +161,7 @@ export function TutorClient({ name, skills, initialSkill, initialMode, initialCh
             <Plus className="h-[18px] w-[18px]" />
           </button>
           {showHistory && (
-            <div className="absolute right-0 top-full z-30 mt-1 max-h-96 w-72 overflow-y-auto rounded-xl border border-line bg-surface-2 p-1 shadow-2xl animate-fade-in">
+            <div className="absolute right-0 top-full z-30 mt-1 max-h-96 w-72 overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-pop animate-fade-in">
               {!history ? (
                 <div className="p-3">
                   <Dots />
@@ -198,7 +198,7 @@ export function TutorClient({ name, skills, initialSkill, initialMode, initialCh
           <div className="flex h-full flex-col items-center justify-center pb-10 text-center animate-fade-in">
             {teachback ? (
               <>
-                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2dd4bf26] text-xl font-bold text-[#2dd4bf]">S</div>
+                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-line bg-surface-2 text-xl font-bold text-accent">S</div>
                 <h2 className="text-2xl font-semibold tracking-tight">Teach Sam something</h2>
                 <p className="mt-2 max-w-md text-[14.5px] text-muted">Sam is a classmate who's a bit confused. Explaining it to Sam is one of the best ways to find out what you really understand.</p>
               </>
@@ -219,7 +219,7 @@ export function TutorClient({ name, skills, initialSkill, initialMode, initialCh
             )}
             <div className="mt-7 flex w-full max-w-md flex-col gap-2">
               {(teachback ? SUGGEST.teachback : SUGGEST.default).map((s) => (
-                <button key={s} onClick={() => send(s)} className="rounded-xl border border-line bg-surface px-4 py-3 text-left text-[13.5px] text-fg-soft transition-colors hover:border-accent/40 hover:text-fg">
+                <button key={s} onClick={() => send(s)} className="rounded-lg border border-line bg-surface px-4 py-3 text-left text-[13.5px] text-fg-soft transition-colors hover:border-accent/40 hover:text-fg">
                   {s}
                 </button>
               ))}
@@ -232,7 +232,7 @@ export function TutorClient({ name, skills, initialSkill, initialMode, initialCh
             ))}
             {busy && (
               <div className="flex items-center gap-3 animate-fade-in">
-                <div className={clsx("flex h-7 w-7 items-center justify-center rounded-lg text-[12px] font-bold", teachback ? "bg-[#2dd4bf26] text-[#2dd4bf]" : "bg-accent-soft text-accent-strong")}>{teachback ? "S" : "M"}</div>
+                <div className={clsx("flex h-7 w-7 items-center justify-center rounded-md border border-line text-[12px] font-bold", teachback ? "bg-surface-2 text-accent" : "bg-accent-soft text-accent")}>{teachback ? "S" : "M"}</div>
                 <Dots />
                 <span className="text-[12.5px] text-faint">{phase}…</span>
               </div>
@@ -245,7 +245,7 @@ export function TutorClient({ name, skills, initialSkill, initialMode, initialCh
       {/* composer */}
       <div className="pt-3">
         {err && <div className="mb-2 rounded-lg bg-bad-soft px-3 py-2 text-[13px] text-bad">{err}</div>}
-        <div className="rounded-2xl border border-line bg-surface p-2 shadow-[0_-10px_40px_-20px_#000] focus-within:border-accent/50">
+        <div className="rounded-xl border border-line bg-surface p-2 shadow-card focus-within:border-accent/50">
           <textarea
             ref={ta}
             value={input}
@@ -275,7 +275,7 @@ export function TutorClient({ name, skills, initialSkill, initialMode, initialCh
             <button
               onClick={() => send()}
               disabled={!input.trim() || busy}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white transition-all hover:bg-accent-strong disabled:bg-surface-3 disabled:text-faint"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent text-white transition-colors hover:bg-accent-strong disabled:bg-surface-3 disabled:text-faint"
               aria-label="Send"
             >
               <ArrowUp className="h-[18px] w-[18px]" />

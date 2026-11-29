@@ -39,7 +39,7 @@ export function Message({ m, compact, teachback }: { m: ChatMsg; compact?: boole
       <div
         className={clsx(
           "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[12px] font-bold",
-          meta.hint ? "bg-warn-soft text-warn" : isSam ? "bg-[#2dd4bf26] text-[#2dd4bf]" : "bg-accent-soft text-accent-strong",
+          meta.hint ? "bg-warn-soft text-warn" : isSam ? "border border-line bg-surface-2 text-accent" : "bg-accent-soft text-accent",
         )}
       >
         {meta.hint ? <Lightbulb className="h-4 w-4" /> : isSam ? "S" : "M"}
@@ -68,7 +68,7 @@ export function Message({ m, compact, teachback }: { m: ChatMsg; compact?: boole
               <button
                 key={c.n}
                 onClick={() => setOpen(open === c.n ? null : c.n)}
-                className={clsx("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] transition-colors", open === c.n ? "bg-accent text-white" : "bg-accent-soft text-accent-strong hover:bg-accent/25")}
+                className={clsx("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] transition-colors", open === c.n ? "bg-accent text-white" : "bg-accent-soft text-accent hover:bg-accent/25")}
               >
                 <BookMarked className="h-3 w-3" />
                 {c.n} · {c.title.length > 28 ? c.title.slice(0, 28) + "…" : c.title}, p.{c.page}

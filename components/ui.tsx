@@ -9,13 +9,13 @@ export { clsx };
 
 type BtnVariant = "primary" | "secondary" | "ghost" | "danger" | "good";
 const btnBase =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-150 disabled:opacity-45 disabled:pointer-events-none select-none whitespace-nowrap active:scale-[0.98]";
+  "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150 disabled:opacity-45 disabled:pointer-events-none select-none whitespace-nowrap active:scale-[0.99]";
 const btnVariant: Record<BtnVariant, string> = {
-  primary: "bg-accent text-white hover:bg-accent-strong shadow-[0_0_0_1px_#ffffff14_inset,0_6px_20px_-8px_#8b7bff]",
-  secondary: "bg-surface-2 text-fg border border-line hover:bg-surface-3 hover:border-[#2f3546]",
+  primary: "bg-accent text-white hover:bg-accent-strong",
+  secondary: "bg-surface text-fg border border-line hover:bg-surface-2",
   ghost: "text-fg-soft hover:text-fg hover:bg-surface-2",
-  danger: "bg-bad-soft text-bad border border-bad/25 hover:bg-bad/20",
-  good: "bg-good text-[#06210f] hover:brightness-110",
+  danger: "bg-bad-soft text-bad border border-bad/20 hover:bg-bad/15",
+  good: "bg-good text-white hover:opacity-90",
 };
 const btnSize = { sm: "h-8 px-3 text-[13px]", md: "h-10 px-4 text-sm", lg: "h-12 px-6 text-[15px]", icon: "h-9 w-9" };
 
@@ -45,7 +45,7 @@ export function LinkButton({ href, variant = "primary", size = "md", className, 
 
 export function Card({ className, children, ...rest }: { className?: string; children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={clsx("rounded-2xl border border-line bg-surface", className)} {...rest}>
+    <div className={clsx("rounded-xl border border-line bg-surface", className)} {...rest}>
       {children}
     </div>
   );
@@ -60,16 +60,16 @@ export function Badge({ tone = "neutral", children, className }: { tone?: "neutr
     bad: "bg-bad-soft text-bad",
     info: "bg-info-soft text-info",
   };
-  return <span className={clsx("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11.5px] font-medium", tones[tone], className)}>{children}</span>;
+  return <span className={clsx("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11.5px] font-medium", tones[tone], className)}>{children}</span>;
 }
 
 export function masteryColor(p: number | null | undefined) {
-  if (p == null) return "#2a2f3e";
-  if (p >= 0.8) return "#3ccf8e";
-  if (p >= 0.6) return "#8fd36b";
-  if (p >= 0.4) return "#f2b14c";
-  if (p >= 0.2) return "#f28b4c";
-  return "#f2616b";
+  if (p == null) return "#d9d4c9";
+  if (p >= 0.8) return "#2f6b4f";
+  if (p >= 0.6) return "#6a845f";
+  if (p >= 0.4) return "#a9762f";
+  if (p >= 0.2) return "#b0603a";
+  return "#a03e3a";
 }
 
 export function Ring({ value, size = 56, stroke = 5, color, children }: { value: number; size?: number; stroke?: number; color?: string; children?: ReactNode }) {
@@ -79,7 +79,7 @@ export function Ring({ value, size = 56, stroke = 5, color, children }: { value:
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#232837" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="#e2ddd3" strokeWidth={stroke} fill="none" />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -132,9 +132,9 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   if (!open || !mounted) return null;
   // Portal to <body> so dialogs opened from sticky/transformed containers (e.g. the sidebar) sit above everything.
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm animate-fade-in sm:items-center sm:p-6" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-0 animate-fade-in sm:items-center sm:p-6" onMouseDown={onClose}>
       <div
-        className={clsx("max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-line bg-surface p-6 shadow-2xl animate-rise sm:rounded-2xl", wide ? "sm:max-w-3xl" : "sm:max-w-lg")}
+        className={clsx("max-h-[92vh] w-full overflow-y-auto rounded-t-xl border border-line bg-surface p-6 shadow-pop animate-rise sm:rounded-xl", wide ? "sm:max-w-3xl" : "sm:max-w-lg")}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
@@ -155,7 +155,7 @@ export function PageHeader({ title, subtitle, action, eyebrow }: { title: ReactN
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
         {eyebrow && <div className="mb-1.5 text-[12px] font-medium uppercase tracking-[0.08em] text-muted">{eyebrow}</div>}
-        <h1 className="text-[26px] font-semibold tracking-tight">{title}</h1>
+        <h1 className="font-serif text-[30px] font-medium tracking-tight">{title}</h1>
         {subtitle && <p className="mt-1.5 max-w-2xl text-[14.5px] text-muted">{subtitle}</p>}
       </div>
       {action}
@@ -165,7 +165,7 @@ export function PageHeader({ title, subtitle, action, eyebrow }: { title: ReactN
 
 export function Empty({ icon, title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line px-6 py-14 text-center">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line px-6 py-14 text-center">
       {icon && <div className="mb-3 text-faint">{icon}</div>}
       <div className="font-medium">{title}</div>
       {text && <p className="mt-1 max-w-sm text-sm text-muted">{text}</p>}
@@ -176,12 +176,12 @@ export function Empty({ icon, title, text, action }: { icon?: ReactNode; title: 
 
 export function Segmented<T extends string>({ value, onChange, options, className }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[]; className?: string }) {
   return (
-    <div className={clsx("inline-flex rounded-xl border border-line bg-bg-soft p-1", className)}>
+    <div className={clsx("inline-flex rounded-md border border-line bg-surface-2 p-1", className)}>
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={clsx("rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors", value === o.value ? "bg-surface-3 text-fg shadow-sm" : "text-muted hover:text-fg")}
+          className={clsx("rounded-[5px] px-3 py-1.5 text-[13px] font-medium transition-colors", value === o.value ? "bg-surface text-fg shadow-card" : "text-muted hover:text-fg")}
         >
           {o.label}
         </button>
@@ -197,7 +197,7 @@ export function Avatar({ name, color, size = 32 }: { name: string; color?: strin
     .slice(0, 2)
     .join("");
   return (
-    <div className="flex shrink-0 items-center justify-center rounded-full font-semibold text-[#0a0b10]" style={{ width: size, height: size, background: color ?? "#8b7bff", fontSize: size * 0.38 }}>
+    <div className="flex shrink-0 items-center justify-center rounded-full font-semibold text-[#0a0b10]" style={{ width: size, height: size, background: color ?? "#cbbf9f", fontSize: size * 0.38 }}>
       {initials}
     </div>
   );
@@ -205,7 +205,7 @@ export function Avatar({ name, color, size = 32 }: { name: string; color?: strin
 
 export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "good" | "warn" | "bad" }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="rounded-xl border border-line bg-surface p-4">
       <div className="text-[12.5px] text-muted">{label}</div>
       <div className={clsx("mt-1 text-2xl font-semibold tracking-tight", tone === "good" && "text-good", tone === "warn" && "text-warn", tone === "bad" && "text-bad")}>{value}</div>
       {hint && <div className="mt-1 text-[12px] text-faint">{hint}</div>}
@@ -217,7 +217,7 @@ export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
   return (
     <textarea
       {...props}
-      className={clsx("w-full resize-none rounded-xl border border-line bg-bg-soft px-3.5 py-2.5 text-sm text-fg placeholder:text-faint focus:border-accent/60 focus:outline-none", props.className)}
+      className={clsx("w-full resize-none rounded-md border border-line bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-faint focus:border-accent/60 focus:outline-none", props.className)}
     />
   );
 }
@@ -226,7 +226,7 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={clsx("h-10 w-full rounded-xl border border-line bg-bg-soft px-3.5 text-sm text-fg placeholder:text-faint focus:border-accent/60 focus:outline-none", props.className)}
+      className={clsx("h-10 w-full rounded-md border border-line bg-surface px-3.5 text-sm text-fg placeholder:text-faint focus:border-accent/60 focus:outline-none", props.className)}
     />
   );
 }
@@ -235,11 +235,11 @@ export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select
       {...props}
-      className={clsx("h-10 w-full rounded-xl border border-line bg-bg-soft px-3 text-sm text-fg focus:border-accent/60 focus:outline-none", props.className)}
+      className={clsx("h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-fg focus:border-accent/60 focus:outline-none", props.className)}
     />
   );
 }
 
 export function Tip({ children }: { children: ReactNode }) {
-  return <div className="rounded-xl border border-accent/20 bg-accent-soft px-4 py-3 text-[13px] leading-relaxed text-fg-soft">{children}</div>;
+  return <div className="rounded-lg border border-line bg-surface-2 px-4 py-3 text-[13px] leading-relaxed text-fg-soft">{children}</div>;
 }

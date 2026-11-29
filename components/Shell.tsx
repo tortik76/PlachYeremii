@@ -86,13 +86,13 @@ export function Shell({
               key={n.href}
               href={n.href}
               className={clsx(
-                "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition-colors",
-                active(n) ? "bg-surface-2 text-fg" : "text-muted hover:bg-surface hover:text-fg",
+                "group flex items-center gap-3 rounded-md px-3 py-2.5 text-[14px] font-medium transition-colors",
+                active(n) ? "bg-surface text-fg" : "text-muted hover:bg-surface/70 hover:text-fg",
               )}
             >
-              <n.icon className={clsx("h-[18px] w-[18px]", active(n) ? "text-accent-strong" : "text-faint group-hover:text-fg-soft")} />
+              <n.icon className={clsx("h-[18px] w-[18px]", active(n) ? "text-accent" : "text-faint group-hover:text-fg-soft")} />
               <span className="flex-1">{n.label}</span>
-              {!!n.badge && <span className="rounded-full bg-accent px-1.5 py-px text-[11px] font-semibold text-white">{n.badge}</span>}
+              {!!n.badge && <span className="rounded-[4px] bg-accent px-1.5 py-px text-[11px] font-semibold text-white">{n.badge}</span>}
             </Link>
           ))}
         </nav>
@@ -113,7 +113,7 @@ export function Shell({
       </aside>
 
       {/* Mobile top bar */}
-      <div className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-line-soft bg-bg/90 px-4 backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-line-soft bg-bg px-4 lg:hidden">
         <Logo size={24} />
         <div className="flex items-center gap-2">
           {role === "student" && <StudentClassSwitcher classes={classes ?? []} classId={classId ?? null} compact />}
@@ -131,7 +131,7 @@ export function Shell({
       </main>
 
       {/* Mobile bottom nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line-soft bg-bg/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line-soft bg-bg px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
         {nav.slice(0, 5).map((n) => (
           <Link key={n.href} href={n.href} className={clsx("relative flex flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-medium", active(n) ? "text-fg" : "text-faint")}>
             <n.icon className={clsx("h-5 w-5", active(n) && "text-accent-strong")} />
@@ -198,7 +198,7 @@ function StudentClassSwitcher({ classes, classId, compact }: { classes: { id: st
         </button>
       )}
       {open && (
-        <div className={clsx("absolute top-full z-40 mt-1 overflow-hidden rounded-xl border border-line bg-surface-2 shadow-xl animate-fade-in", compact ? "right-0 w-60" : "inset-x-0")}>
+        <div className={clsx("absolute top-full z-40 mt-1 overflow-hidden rounded-xl border border-line bg-surface-2 shadow-pop animate-fade-in", compact ? "right-0 w-60" : "inset-x-0")}>
           {classes.map((c) => (
             <button key={c.id} onClick={() => pick(c.id)} className={clsx("flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-3", c.id === cur?.id ? "text-fg" : "text-muted")}>
               <span className="flex-1 truncate">{c.name}</span>
@@ -256,7 +256,7 @@ function ClassSwitcher({ classes, classId }: { classes: { id: string; name: stri
         </button>
       )}
       {open && (
-        <div className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-line bg-surface-2 shadow-xl animate-fade-in">
+        <div className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-line bg-surface-2 shadow-pop animate-fade-in">
           {classes.map((c) => (
             <button key={c.id} onClick={() => pick(c.id)} className={clsx("block w-full truncate px-3 py-2 text-left text-[13px] hover:bg-surface-3", c.id === cur?.id ? "text-fg" : "text-muted")}>
               {c.name}
@@ -308,7 +308,7 @@ function UserMenu({ user, role, compact, onDone, extra = [], allowDemoReset = fa
         )}
       </button>
       {open && (
-        <div className={clsx("absolute z-40 w-52 overflow-hidden rounded-xl border border-line bg-surface-2 py-1 shadow-xl animate-fade-in", compact ? "right-0 top-full mt-2" : "bottom-full left-0 mb-2")}>
+        <div className={clsx("absolute z-40 w-52 overflow-hidden rounded-xl border border-line bg-surface-2 py-1 shadow-pop animate-fade-in", compact ? "right-0 top-full mt-2" : "bottom-full left-0 mb-2")}>
           {extra.map((n) => (
             <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="flex w-full items-center gap-2.5 px-3 py-2 text-[13px] text-fg-soft hover:bg-surface-3">
               <n.icon className="h-4 w-4" /> {n.label}

@@ -102,7 +102,7 @@ export function DeckBuilder({ skills }: { skills: { id: string; name: string }[]
               </ul>
             </div>
           )}
-          {fb.question && <div className="rounded-xl bg-accent-soft px-4 py-3 text-[14px]">🤔 {fb.question}</div>}
+          {fb.question && <div className="rounded-lg border border-line bg-surface-2 px-4 py-3 text-[14px] text-fg-soft"><span className="font-medium text-fg">Think first.</span> {fb.question}</div>}
         </Card>
       )}
     </div>

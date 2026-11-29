@@ -142,7 +142,7 @@ export function PhotoModal({ open, onClose, onContinue }: { open: boolean; onClo
                 {ocr ? (
                   <div className="pt-6">
                     <div className="mb-2 text-[13px] text-muted">Reading text… {ocr.status === "recognizing text" ? `${Math.round(ocr.p * 100)}%` : ""}</div>
-                    <Bar value={ocr.status === "recognizing text" ? ocr.p : 0.08} color="#8b7bff" />
+                    <Bar value={ocr.status === "recognizing text" ? ocr.p : 0.08} color="#1f3d33" />
                   </div>
                 ) : (
                   <>

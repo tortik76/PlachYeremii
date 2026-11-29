@@ -94,11 +94,11 @@ export function MapBuilder({ skills }: { skills: { id: string; name: string }[] 
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
-            {sel && <p className="text-[12px] text-accent-strong">Now click the concept to connect “{name(sel)}” to.</p>}
+            {sel && <p className="text-[12px] text-accent">Now click the concept to connect “{name(sel)}” to.</p>}
             {links.length > 0 && (
               <div className="max-h-48 space-y-1 overflow-y-auto">
                 {links.map((l, i) => (
-                  <div key={i} className="flex items-center gap-2 rounded-lg bg-bg-soft px-2.5 py-1.5 text-[12px]">
+                  <div key={i} className="flex items-center gap-2 rounded-lg bg-surface-2 px-2.5 py-1.5 text-[12px]">
                     <span className="flex-1 truncate">
                       {name(l.source)} <span className="text-faint">→ {l.label} →</span> {name(l.target)}
                     </span>
@@ -128,7 +128,7 @@ export function MapBuilder({ skills }: { skills: { id: string; name: string }[] 
               {fb.good?.length > 0 && <List title="Good" items={fb.good} tone="text-good" />}
               {fb.wrong?.length > 0 && <List title="Check these links" items={fb.wrong} tone="text-bad" />}
               {fb.missing?.length > 0 && <List title="Missing" items={fb.missing} tone="text-warn" />}
-              {fb.question && <div className="rounded-lg bg-accent-soft px-3 py-2">🤔 {fb.question}</div>}
+              {fb.question && <div className="rounded-md border border-line bg-surface-2 px-3 py-2 text-fg-soft"><span className="font-medium text-fg">Think first.</span> {fb.question}</div>}
             </Card>
           )}
         </div>

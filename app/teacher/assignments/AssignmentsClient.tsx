@@ -43,7 +43,7 @@ export function AssignmentsClient({ classId, total, skills, assignments }: { cla
                 </div>
                 <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-muted" title="Socratic only: the tutor uses questions, no worked examples of the same pattern">
                   <MessageCircleQuestion className="h-4 w-4" /> Socratic only
-                  <input type="checkbox" className="h-4 w-4 accent-[#8b7bff]" checked={a.policy === "socratic-only"} onChange={(e) => setPolicy(a.id, e.target.checked ? "socratic-only" : "any")} />
+                  <input type="checkbox" className="h-4 w-4 accent-[#1f3d33]" checked={a.policy === "socratic-only"} onChange={(e) => setPolicy(a.id, e.target.checked ? "socratic-only" : "any")} />
                 </label>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

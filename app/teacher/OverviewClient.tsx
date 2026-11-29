@@ -80,7 +80,7 @@ export function OverviewClient(p: Props) {
                     <div className="mt-0.5 text-[12.5px] text-fg-soft">“{h.message}”</div>
                     <div className="mt-2 flex items-center gap-3 text-[11.5px]">
                       <span className="text-faint">{relTime(h.created_at)}</span>
-                      <Link href={`/teacher/students/${h.student_id}`} className="text-accent-strong hover:underline">
+                      <Link href={`/teacher/students/${h.student_id}`} className="text-accent hover:underline">
                         See their code
                       </Link>
                       <button onClick={() => resolve(h.id)} className="text-muted hover:text-fg">
@@ -120,7 +120,7 @@ export function OverviewClient(p: Props) {
                     {m.label} <span className="text-[11.5px] text-faint">· {skillName[m.skill_id] ?? m.skill_id}</span>
                   </span>
                   <span className="text-[12px] text-muted">{m.students} students</span>
-                  <button onClick={() => setTag(m.tag)} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] text-accent-strong opacity-80 hover:bg-accent-soft hover:opacity-100">
+                  <button onClick={() => setTag(m.tag)} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] text-accent opacity-80 hover:bg-accent-soft hover:opacity-100">
                     <Wand2 className="h-3.5 w-3.5" /> Plan
                   </button>
                 </div>
@@ -193,7 +193,7 @@ export function OverviewClient(p: Props) {
                   {c.quotes?.[0] && <div className="mt-1 text-[12.5px] text-muted">“{c.quotes[0]}”</div>}
                 </div>
               ))}
-              {clusters.suggestion && <div className="rounded-xl bg-accent-soft px-3 py-2.5 text-[13px]">💡 {clusters.suggestion}</div>}
+              {clusters.suggestion && <div className="rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-[13px] text-fg-soft">{clusters.suggestion}</div>}
             </div>
           ) : (
             <div className="space-y-2.5">
@@ -218,8 +218,8 @@ export function OverviewClient(p: Props) {
         </Card>
       )}
 
-      <Link href="/teacher/ask" className="group flex items-center gap-4 rounded-2xl border border-accent/30 bg-gradient-to-r from-accent/[0.12] to-surface p-5 transition-colors hover:border-accent/60">
-        <Sparkles className="h-6 w-6 text-accent-strong" />
+      <Link href="/teacher/ask" className="group flex items-center gap-4 rounded-xl border border-line bg-surface p-5 transition-colors hover:border-accent/40">
+        <Sparkles className="h-6 w-6 text-accent" />
         <div className="flex-1">
           <div className="font-medium">Ask AI about your class</div>
           <div className="text-[13px] text-muted">“What should I re-teach on Monday?” · “How is Ben doing?” · “Who needs a small group?”</div>
