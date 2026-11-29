@@ -74,7 +74,8 @@ export function RoadmapClient({ skills, plan }: { skills: S[]; plan: { goal: str
                 const y1 = a.y + a.h / 2;
                 const x2 = b.x;
                 const y2 = b.y + b.h / 2;
-                const dx = Math.max(40, Math.abs(x2 - x1) * 0.5);
+                const distX = x2 - x1;
+                const dx = Math.sign(distX) * Math.min(64, Math.abs(distX) * 0.5);
                 const ok = (byId.get(pid)?.p ?? 0) >= 0.5;
                 return (
                   <path
@@ -84,7 +85,8 @@ export function RoadmapClient({ skills, plan }: { skills: S[]; plan: { goal: str
                     strokeOpacity={ok ? 0.55 : 1}
                     strokeWidth={2}
                     fill="none"
-                    strokeDasharray={ok ? undefined : "4 5"}
+                    strokeDasharray={ok ? undefined : "6 6"}
+                    strokeLinecap="round"
                   />
                 );
               }),
