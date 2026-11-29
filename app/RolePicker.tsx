@@ -4,16 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/client";
 
-type ExistingUser = { id: string; role: string; name: string; color: string };
-
-export function RolePicker({ users = [] }: { users?: ExistingUser[] }) {
+export function RolePicker() {
   const router = useRouter();
   const [role, setRole] = useState<"student" | "teacher">("student");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  const go = async (payload: { role: "student" | "teacher"; name?: string; userId?: string; blank?: boolean }, key: string) => {
+  const go = async (payload: { role: "student" | "teacher"; name?: string; blank?: boolean }, key: string) => {
     setBusy(key);
     setErr(null);
     try {
@@ -106,26 +104,6 @@ export function RolePicker({ users = [] }: { users?: ExistingUser[] }) {
       </div>
 
       {err && <p className="mt-3 text-sm text-bad">{err}</p>}
-
-      {users.length > 0 && (
-        <div className="mx-auto mt-6 w-full max-w-md border-t border-line-soft pt-5">
-          <p className="mb-2 text-center text-[11px] font-medium uppercase tracking-[0.08em] text-faint">Or continue as</p>
-          <div className="flex flex-wrap justify-center gap-2">
-            {users.map((u) => (
-              <button
-                key={u.id}
-                disabled={busy !== null}
-                onClick={() => go({ role: u.role as "student" | "teacher", userId: u.id }, u.id)}
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[13px] text-fg-soft transition-all hover:border-accent/50 hover:text-fg disabled:opacity-60"
-              >
-                <span className="h-2 w-2 rounded-full" style={{ background: u.color }} />
-                {u.name}
-                {busy === u.id && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted" />}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       <p className="mt-5 text-center text-xs text-faint">No sign-up needed. Demo accounts come with a seeded class, blank accounts start empty — and your own name always creates your own account.</p>
     </div>
