@@ -32,7 +32,7 @@ Tick each box when the **expected result** happens. If something else happens, f
 ## A. Student tester
 
 ### A1. Blank student: first-time experience
-- [ ] Landing → **I'm a student**. Expected: a dialog asks for your name (Esc / clicking outside closes it). Enter a new name → **Create my account**. Expected: the Today page greets you by first name, shows a **Join a class** card, and nothing else.
+- [ ] Landing → **I'm a student**. Expected: a dialog asks for your name (Esc / clicking outside closes it). Enter a new name → **Continue**. Expected: the Today page greets you by first name, shows a **Join a class** card, and nothing else.
 - [ ] Before joining, open every sidebar page (Tutor, Assignments, Practice, Roadmap, Library, Progress) and Focus mode. Expected: friendly empty states, no errors, no blank screens.
 - [ ] Join with a wrong code (e.g. `AAAAAA`). Expected: "No class found with that code".
 - [ ] Join with `PY3M8D` (class 10A) or a code from the teacher tester. Expected: "Joined …". The sidebar class box shows the class.

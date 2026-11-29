@@ -109,13 +109,13 @@ export function RolePicker() {
           />
           <p className="text-[12px] text-faint">
             {asking === "teacher"
-              ? "You'll start with an empty account and create your first class."
-              : "You'll start with an empty account and join your class with a code from your teacher."}{" "}
-            Enter the same name later to come back to it.
+              ? "New here? You'll get an empty account and create your first class."
+              : "New here? You'll get an empty account and join your class with a code from your teacher."}{" "}
+            Been here before? Enter the same name to pick up where you left off.
           </p>
           {err && <p className="text-sm text-bad">{err}</p>}
           <Button type="submit" className="w-full" loading={busy === "name"} disabled={name.trim().length < 2}>
-            Create my account
+            Continue
           </Button>
         </form>
       </Modal>
