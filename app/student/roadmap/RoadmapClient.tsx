@@ -3,17 +3,12 @@ import clsx from "clsx";
 import { Bot, CalendarDays, Check, Layers, ListChecks, Lock, RefreshCw, Trash2, Users, Wand2, Coffee, Code2, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { Button, Card, Input, LinkButton, Modal, Ring, masteryColor, Dots } from "@/components/ui";
 
 type S = { id: string; name: string; description: string; col: number; row: number; prereqs: string[]; p: number; status: "locked" | "available" | "in_progress" | "mastered" };
 type Plan = { summary: string; days: { date: string; focus: string; tasks: { type: string; title: string; minutes: number; skill: string | null }[] }[] };
-
-const W = 164;
-const H = 70;
-const GX = 194;
-const GY = 112;
 
 const TASK_ICON: Record<string, typeof Bot> = { review: Layers, tutor: Bot, assignment: Code2, quiz: ListChecks, teachback: Users, test: FlaskConical, rest: Coffee };
 const TASK_HREF: Record<string, string> = { review: "/student/practice/review", tutor: "/student/tutor", assignment: "/student/assignments", quiz: "/student/practice", teachback: "/student/tutor?mode=teachback", test: "/student/practice", rest: "/student/focus" };
@@ -24,30 +19,67 @@ export function RoadmapClient({ skills, plan }: { skills: S[]; plan: { goal: str
   const [planOpen, setPlanOpen] = useState(false);
   const cols = Math.max(...skills.map((s) => s.col)) + 1;
   const rows = Math.max(...skills.map((s) => s.row)) + 1;
-  const width = (cols - 1) * GX + W + 20;
-  const height = (rows - 1) * GY + H + 20;
-  const pos = (s: S) => ({ x: 10 + s.col * GX, y: 10 + s.row * GY });
   const byId = useMemo(() => new Map(skills.map((s) => [s.id, s])), [skills]);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const nodeRefs = useRef(new Map<string, HTMLButtonElement>());
+  const [boxes, setBoxes] = useState<Record<string, { x: number; y: number; w: number; h: number }>>({});
+
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const measure = () => {
+      const cr = el.getBoundingClientRect();
+      const next: Record<string, { x: number; y: number; w: number; h: number }> = {};
+      nodeRefs.current.forEach((node, id) => {
+        const r = node.getBoundingClientRect();
+        next[id] = { x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height };
+      });
+      setBoxes(next);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    nodeRefs.current.forEach((n) => ro.observe(n));
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [skills]);
 
   return (
     <div className="space-y-8">
       <Card className="overflow-x-auto p-6">
-        <div className="relative mx-auto" style={{ width, height }}>
-          <svg width={width} height={height} className="absolute inset-0">
+        <div
+          ref={containerRef}
+          className="relative mx-auto"
+          style={{
+            display: "grid",
+            gridTemplateColumns: `repeat(${cols}, max-content)`,
+            gridTemplateRows: `repeat(${rows}, auto)`,
+            columnGap: 56,
+            rowGap: 40,
+            width: "max-content",
+            height: "max-content",
+          }}
+        >
+          <svg className="pointer-events-none absolute inset-0 z-0" width="100%" height="100%">
             {skills.flatMap((s) =>
               s.prereqs.map((pid) => {
-                const a = byId.get(pid)!;
-                const p1 = pos(a);
-                const p2 = pos(s);
-                const x1 = p1.x + W;
-                const y1 = p1.y + H / 2;
-                const x2 = p2.x;
-                const y2 = p2.y + H / 2;
-                const ok = a.p >= 0.5;
+                const a = boxes[pid];
+                const b = boxes[s.id];
+                if (!a || !b) return null;
+                const x1 = a.x + a.w;
+                const y1 = a.y + a.h / 2;
+                const x2 = b.x;
+                const y2 = b.y + b.h / 2;
+                const dx = Math.max(40, Math.abs(x2 - x1) * 0.5);
+                const ok = (byId.get(pid)?.p ?? 0) >= 0.5;
                 return (
                   <path
                     key={pid + s.id}
-                    d={`M ${x1} ${y1} C ${x1 + 40} ${y1}, ${x2 - 40} ${y2}, ${x2} ${y2}`}
+                    d={`M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`}
                     stroke={ok ? "#8b7bff" : "#2a2f3e"}
                     strokeOpacity={ok ? 0.55 : 1}
                     strokeWidth={2}
@@ -59,18 +91,21 @@ export function RoadmapClient({ skills, plan }: { skills: S[]; plan: { goal: str
             )}
           </svg>
           {skills.map((s) => {
-            const { x, y } = pos(s);
             const locked = s.status === "locked";
             return (
               <button
                 key={s.id}
+                ref={(n) => {
+                  if (n) nodeRefs.current.set(s.id, n);
+                  else nodeRefs.current.delete(s.id);
+                }}
                 onClick={() => setSel(s)}
                 className={clsx(
-                  "absolute flex items-center gap-3 rounded-2xl border px-3 text-left transition-all hover:-translate-y-0.5",
+                  "relative z-10 flex min-w-[150px] max-w-[240px] items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition-all hover:-translate-y-0.5",
                   locked ? "border-dashed border-line bg-bg-soft text-faint" : s.status === "mastered" ? "border-good/40 bg-good-soft" : "border-line bg-surface-2 hover:border-accent/50",
                   sel?.id === s.id && "ring-2 ring-accent",
                 )}
-                style={{ left: x, top: y, width: W, height: H }}
+                style={{ gridColumn: s.col + 1, gridRow: s.row + 1 }}
               >
                 {locked ? (
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-dashed border-line">
@@ -86,7 +121,7 @@ export function RoadmapClient({ skills, plan }: { skills: S[]; plan: { goal: str
                   </Ring>
                 )}
                 <div className="min-w-0">
-                  <div className={clsx("text-[13px] font-medium leading-tight", locked ? "text-faint" : "text-fg")}>{s.name}</div>
+                  <div className={clsx("break-words text-[13px] font-medium leading-tight [overflow-wrap:anywhere]", locked ? "text-faint" : "text-fg")}>{s.name}</div>
                   <div className="mt-0.5 text-[11px] text-faint">{locked ? "Locked" : s.status === "mastered" ? "Mastered" : s.status === "available" ? "Ready to start" : "In progress"}</div>
                 </div>
               </button>
