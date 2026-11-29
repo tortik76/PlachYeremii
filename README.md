@@ -13,14 +13,16 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-On the landing page, pick an account — or sign in with your own name. There is no sign-up in demo mode.
+On the landing page, **I'm a student** / **I'm a teacher** asks for your name and creates your own, completely blank account. Below them, two small links open the pre-made example accounts. There is no sign-up in demo mode.
 
 | Button | Account | Contents |
 |---|---|---|
-| **I'm a student** | Alex Rivera | Class 10B, three weeks of history |
-| **I'm a teacher** | Ms. Novak | Class 10B (24 students, join code `PY7K2Q`) and 10A (empty, `PY3M8D`) |
-| **Blank student / teacher** | New Student / New Teacher | Completely empty: no classes, no history |
-| **Your name + role** | your own account | Starts empty and grows through real use; type the same name again to return |
+| **I'm a student** + your name | your own student account | Starts empty: join a class with a code. Type the same name again to return |
+| **I'm a teacher** + your name | your own teacher account | Starts empty: create your first class. Type the same name again to return |
+| **Example student · Alex** | Alex Rivera | Class 10B, three weeks of history |
+| **Example teacher · Ms. Novak** | Ms. Novak | Class 10B (10 students, join code `PY7K2Q`) and 10A (empty, `PY3M8D`) |
+
+Typing the name of an example account (e.g. "Alex Rivera") creates a new blank account; it never signs into the example data.
 
 The SQLite database (`data/mentora.db`) seeds itself on first run. Use **avatar menu → Switch role** to change accounts, or **avatar menu → Load demo class** to reset to the seeded demo (this wipes every account, including yours and the blank ones).
 
@@ -74,7 +76,7 @@ Next.js 15 (App Router, TS) · Tailwind 4 · SQLite (node:sqlite)
 ├─ lib/learning.ts   Attempt recording, FSRS scheduling, active-time sessions
 ├─ lib/rag.ts        Chunking, bge-m3 embeddings, hybrid vector + BM25 search, citations
 ├─ lib/queries.ts    Analytics read models + compact class aggregates for the teacher AI
-├─ lib/seed.ts       Deterministic demo class (24 students, attempts, misconceptions, help requests, exit tickets)
+├─ lib/seed.ts       Deterministic demo class (10 students, attempts, misconceptions, help requests, exit tickets)
 └─ public/pyodide-worker.js   Sandboxed Python test runner
 ```
 

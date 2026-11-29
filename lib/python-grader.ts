@@ -46,7 +46,7 @@ grade(__source, json.loads(__tests))
 
 let active = 0;
 const MAX_ACTIVE = 2;
-const MAX_WAIT_MS = 45_000;
+const MAX_WAIT_MS = 20_000;
 const waiting: (() => void)[] = [];
 
 /** Wait for one of the MAX_ACTIVE verifier slots instead of failing at once, so a class pressing Run together queues up. */
@@ -81,14 +81,14 @@ export async function verifyPython(code: string, tests: PythonTest[]): Promise<V
   }
   await acquireSlot();
   let browser: Browser | undefined;
-  const deadline = setTimeout(() => { void browser?.close().catch(() => {}); }, 30000);
+  const deadline = setTimeout(() => { void browser?.close().catch(() => {}); }, 20000);
   try {
     // Do not pass API keys or other application environment variables to Chrome.
     const env = Object.fromEntries(Object.entries(process.env).filter(([key, value]) => value !== undefined && /^(PATH|SYSTEMROOT|WINDIR|TEMP|TMP|HOME|USERPROFILE|LOCALAPPDATA|DISPLAY|XAUTHORITY|LANG)$/i.test(key))) as Record<string, string>;
     browser = await chromium.launch({
       headless: true, chromiumSandbox: true, env,
       ...(process.env.PYTHON_BROWSER_EXECUTABLE ? { executablePath: process.env.PYTHON_BROWSER_EXECUTABLE } : { channel: "chrome" }),
-      timeout: 20000,
+      timeout: 15000,
     });
     const context = await browser.newContext({ serviceWorkers: "block", acceptDownloads: false, permissions: [] });
     const origin = "https://python-grader.invalid";
@@ -102,7 +102,7 @@ export async function verifyPython(code: string, tests: PythonTest[]): Promise<V
     });
     await context.routeWebSocket("**/*", ws => ws.close());
     const page = await context.newPage();
-    page.setDefaultTimeout(20000);
+    page.setDefaultTimeout(15000);
     await page.goto(origin);
     await page.addScriptTag({ url: origin + "/pyodide.js" });
     await page.evaluate(async () => {

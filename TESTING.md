@@ -15,10 +15,13 @@ Tick each box when the **expected result** happens. If something else happens, f
 ### Accounts (pick one on the landing page)
 | Button | Account | What's in it |
 |---|---|---|
-| **I'm a student** | Alex Rivera | Member of class 10B, 3 weeks of history, flashcards due, assignments in progress |
-| **I'm a teacher** | Ms. Novak | Classes **10B** (24 students with data, code `PY7K2Q`) and **10A** (no students, code `PY3M8D`) |
-| **Blank student** | New Student | No classes, no history |
-| **Blank teacher** | New Teacher | No classes |
+| **I'm a student** → enter your name | your own new student account | No classes, no history |
+| **I'm a teacher** → enter your name | your own new teacher account | No classes |
+| **Example student · Alex** (small link below) | Alex Rivera | Member of class 10B, 3 weeks of history, flashcards due, assignments in progress |
+| **Example teacher · Ms. Novak** (small link below) | Ms. Novak | Classes **10B** (10 students with data, code `PY7K2Q`) and **10A** (no students, code `PY3M8D`) |
+
+- Entering the same name again signs back into that account. Typing an example account's name (e.g. "Alex Rivera") creates a new blank account instead.
+- In the sections below, "Blank student/teacher" means an account you created with **I'm a student/teacher** and a new name; "Alex" and "Ms. Novak" are the example accounts.
 
 - Switch account: avatar (bottom-left; top-right on phones) → **Switch role**.
 - Reset is disabled by default. On a disposable test server, explicitly set `ENABLE_DEMO_RESET=true` in the server environment; only the teacher avatar menu then offers **Reset demo data**. Anonymous and student calls must fail. ⚠️ Reset deletes all accounts' changes and uploads; never use it on a shared server without agreement.
@@ -29,7 +32,7 @@ Tick each box when the **expected result** happens. If something else happens, f
 ## A. Student tester
 
 ### A1. Blank student: first-time experience
-- [ ] Landing → **Blank student**. Expected: the Today page greets "New", shows a **Join a class** card, and nothing else.
+- [ ] Landing → **I'm a student**. Expected: a dialog asks for your name (Esc / clicking outside closes it). Enter a new name → **Create my account**. Expected: the Today page greets you by first name, shows a **Join a class** card, and nothing else.
 - [ ] Before joining, open every sidebar page (Tutor, Assignments, Practice, Roadmap, Library, Progress) and Focus mode. Expected: friendly empty states, no errors, no blank screens.
 - [ ] Join with a wrong code (e.g. `AAAAAA`). Expected: "No class found with that code".
 - [ ] Join with `PY3M8D` (class 10A) or a code from the teacher tester. Expected: "Joined …". The sidebar class box shows the class.
@@ -138,7 +141,7 @@ Use **Sum of even numbers** (Socratic only).
 ## B. Teacher tester
 
 ### B1. Blank teacher: first-time experience
-- [ ] Landing → **Blank teacher**. Expected: **Create your first class** on Overview; Ask AI, Students, Content and Assignments show the same prompt (no blank pages).
+- [ ] Landing → **I'm a teacher** → enter a new name. Expected: **Create your first class** on Overview; Ask AI, Students, Content and Assignments show the same prompt (no blank pages).
 - [ ] Create a class with **Start empty** (no skill map). Expected: a big join code; after **Done**, a **Get your class ready** checklist.
 - [ ] Click the join code to copy it (you'll need it for C1).
 - [ ] Assignments → **New with AI**: the skill box says the class has no skills yet, and Generate is disabled.
@@ -147,7 +150,7 @@ Use **Sum of even numbers** (Socratic only).
 - [ ] Create a second class. It starts with no skills. The sidebar switcher shows both; switching changes every page.
 
 ### B2. Overview (as Ms. Novak, class 10B)
-- [ ] Stat tiles: average mastery, active this week (x/24), asking for help, next due assignment.
+- [ ] Stat tiles: average mastery, active this week (x/10), asking for help, next due assignment.
 - [ ] **Needs your attention**: 3 help requests with the student's note. **See their code** opens the student page; **Mark resolved** removes the request and lowers the Students badge.
 - [ ] Flagged students show reasons (low accuracy, high hint dependence, inactive 4+ days, overconfident).
 - [ ] **Top misconceptions this week** → **Plan** on one. Expected: a plan with why it happens, a 10–15 min mini-lesson timeline, worked example, contrast pair (wrong vs right code), 3 exit-ticket questions and a small-group tip. **Copy plan** puts text on the clipboard.
@@ -188,7 +191,7 @@ Use **Sum of even numbers** (Socratic only).
 
 ## C. Cross-role scenarios (student + teacher at once)
 
-- [ ] **C1. Join a class:** blank teacher creates a class → blank student joins with the code → teacher Overview counts 1 student and the Students page lists "New Student".
+- [ ] **C1. Join a class:** blank teacher creates a class → blank student joins with the code → teacher Overview counts 1 student and the Students page lists the student by the name they entered.
 - [ ] **C2. Intervention to students:** teacher sends an exit ticket (B2) → student refreshes Today → "Exit ticket · …" appears → the student answers it → the teacher sees the attempts on that student's page.
 - [ ] **C3. Assigned quiz:** teacher approves and assigns a generated quiz → it appears under the student's **Practice → From your teacher** and on Today.
 - [ ] **C4. Help request:** student uses all 3 hints → **Ask your teacher** → the teacher sees it under Needs your attention (badge on Students) with the student's current code → **Mark resolved**.
@@ -205,7 +208,7 @@ Use **Sum of even numbers** (Socratic only).
 
 ```
 Title:        <short summary>
-Account:      Alex / Ms. Novak / Blank student / Blank teacher   Class: 10B / 10A / other
+Account:      Alex / Ms. Novak / own student account / own teacher account   Class: 10B / 10A / other
 Page / URL:   e.g. /student/assignments/a-sum-evens
 Steps:        1. … 2. … 3. …
 Expected:     …
