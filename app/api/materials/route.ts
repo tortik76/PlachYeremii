@@ -38,7 +38,14 @@ export const POST = route(async (req: Request) => {
     if (file.size > 20 * 1024 * 1024) return bad("File is larger than 20 MB");
     title = String(form.get("title") || file.name.replace(/\.[^.]+$/, ""));
     classId = (form.get("classId") as string) || null;
-    const parsed = await parseFile(file.name, Buffer.from(await file.arrayBuffer()));
+    let parsed: Awaited<ReturnType<typeof parseFile>>;
+    try {
+      parsed = await parseFile(file.name, Buffer.from(await file.arrayBuffer()));
+    } catch (e) {
+      // Unsupported or unreadable files are the user's input problem, not a server error.
+      const msg = e instanceof Error ? e.message : "";
+      return bad(/^Unsupported file type/.test(msg) ? msg : "We couldn't read this file. Check that it isn't damaged or password-protected, or upload it as PDF, DOCX, PPTX or TXT.", 400);
+    }
     kind = parsed.kind;
     pages = parsed.pages;
   } else {
