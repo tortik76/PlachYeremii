@@ -144,7 +144,7 @@ Use **Sum of even numbers** (Socratic only).
 - [ ] Assignments → **New with AI**: the skill box says the class has no skills yet, and Generate is disabled.
 - [ ] Content → **Upload** a material (PDF/DOCX/TXT on any subject). Expected: "Added to this class's skill map: …", and the checklist item ticks.
 - [ ] Assignments → **New with AI** again: the uploaded topics now appear under "Skill it practises".
-- [ ] Create a second class with **Start with the Python Foundations skills**. The sidebar switcher shows both; switching changes every page.
+- [ ] Create a second class. It starts with no skills. The sidebar switcher shows both; switching changes every page.
 
 ### B2. Overview (as Ms. Novak, class 10B)
 - [ ] Stat tiles: average mastery, active this week (x/24), asking for help, next due assignment.
@@ -152,7 +152,6 @@ Use **Sum of even numbers** (Socratic only).
 - [ ] Flagged students show reasons (low accuracy, high hint dependence, inactive 4+ days, overconfident).
 - [ ] **Top misconceptions this week** → **Plan** on one. Expected: a plan with why it happens, a 10–15 min mini-lesson timeline, worked example, contrast pair (wrong vs right code), 3 exit-ticket questions and a small-group tip. **Copy plan** puts text on the clipboard.
 - [ ] **Send exit ticket to class**. Expected: "Sent to students" (see C2).
-- [ ] **Class mastery map**: hover a cell for name / skill / %; dashed cells mean not started; click a name to open the student; **Sort** toggles between lowest-first and by name.
 - [ ] **Where students get stuck**: stacked bars per assignment with names of stuck students.
 - [ ] **Exit tickets → Group themes**: AI-clustered confusion themes with counts, a quote and a suggestion.
 - [ ] **Learning gain**: pre vs post per skill.
@@ -198,7 +197,7 @@ Use **Sum of even numbers** (Socratic only).
 - [ ] **C7. Teacher material to tutor citations:** teacher uploads a material to the class → student asks the Tutor about it → the reply cites that material and page.
 - [ ] **C8. Shared lesson and map:** teacher generates a lesson and a concept map → student **Library → Made by you** lists both and they open.
 - [ ] **C9. New assignment end-to-end:** teacher publishes an AI-authored assignment → student solves it → teacher's assignment card counts 1 completed; the student's mastery for that skill rises.
-- [ ] **C10. Mastery feeds the dashboard:** student practises a skill (quiz + assignment) → the teacher's heatmap cell for that student/skill changes after reload.
+- [ ] **C10. Mastery feeds the dashboard:** student practises a skill (quiz + assignment) → the teacher's mastery data for that student/skill changes after reload.
 
 ---
 

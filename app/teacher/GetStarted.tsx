@@ -50,7 +50,7 @@ export function GetStarted({ joinCode, steps }: { joinCode: string; steps: { mat
           </Link>
         ))}
       </Card>
-      <p className="text-center text-[12.5px] text-faint">Once students join and start practising, this page turns into your class dashboard: mastery heatmap, misconceptions, and who needs help.</p>
+      <p className="text-center text-[12.5px] text-faint">Once students join and start practising, this page turns into your class dashboard: skill mastery, misconceptions, and who needs help.</p>
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, relTime } from "@/lib/client";
 import { Avatar, Badge, Button, Card, Dots, Stat } from "@/components/ui";
-import { Heatmap } from "@/components/Heatmap";
 import { InterventionModal } from "@/components/InterventionModal";
 import { PairRows } from "@/components/charts";
 
@@ -133,13 +132,6 @@ export function OverviewClient(p: Props) {
           </div>
         </Card>
       </div>
-
-      {/* heatmap */}
-      <Card className="p-5">
-        <div className="mb-1 text-[14.5px] font-medium">Class mastery map</div>
-        <div className="mb-4 text-[12.5px] text-muted">Each cell is one student's estimated mastery of a skill. Hover for details, click a name to open the student.</div>
-        <Heatmap skills={p.skills} students={p.students} />
-      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="p-5">
