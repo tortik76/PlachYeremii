@@ -2,10 +2,9 @@ export function Logo({ size = 28, withText = true }: { size?: number; withText?:
   return (
     <div className="flex items-center gap-2.5">
       <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
-        <rect width="64" height="64" rx="16" fill="#8b7bff" />
-        <path d="M17 44V22l15 13 15-13v22" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M17 44V22l15 13 15-13v22" fill="none" stroke="#1f3d33" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      {withText && <span className="text-[17px] font-semibold tracking-tight">Mentora</span>}
+      {withText && <span className="font-serif text-[19px] font-medium tracking-tight">Mentora</span>}
     </div>
   );
 }

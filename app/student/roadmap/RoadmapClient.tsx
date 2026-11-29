@@ -81,7 +81,7 @@ export function RoadmapClient({ skills, plan }: { skills: S[]; plan: { goal: str
                   <path
                     key={pid + s.id}
                     d={`M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`}
-                    stroke={ok ? "#8b7bff" : "#2a2f3e"}
+                    stroke={ok ? "#1f3d33" : "#cfc9bc"}
                     strokeOpacity={ok ? 0.55 : 1}
                     strokeWidth={2}
                     fill="none"
@@ -103,8 +103,8 @@ export function RoadmapClient({ skills, plan }: { skills: S[]; plan: { goal: str
                 }}
                 onClick={() => setSel(s)}
                 className={clsx(
-                  "relative z-10 flex min-w-[150px] max-w-[240px] items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition-all hover:-translate-y-0.5",
-                  locked ? "border-dashed border-line bg-bg-soft text-faint" : s.status === "mastered" ? "border-good/40 bg-good-soft" : "border-line bg-surface-2 hover:border-accent/50",
+                  "relative z-10 flex min-w-[150px] max-w-[240px] items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
+                  locked ? "border-dashed border-line bg-bg-soft text-faint" : s.status === "mastered" ? "border-good/40 bg-good-soft" : "border-line bg-surface hover:border-accent/50",
                   sel?.id === s.id && "ring-2 ring-accent",
                 )}
                 style={{ gridColumn: s.col + 1, gridRow: s.row + 1 }}
@@ -146,7 +146,7 @@ export function RoadmapClient({ skills, plan }: { skills: S[]; plan: { goal: str
           <PlanView plan={plan.plan} goal={plan.goal} target={plan.targetDate} onDelete={async () => (await api("/api/roadmap", undefined, "DELETE"), router.refresh())} />
         ) : (
           <Card className="flex flex-col items-center gap-3 p-8 text-center sm:flex-row sm:text-left">
-            <CalendarDays className="h-8 w-8 text-accent-strong" />
+            <CalendarDays className="h-8 w-8 text-accent" />
             <div className="flex-1">
               <div className="font-medium">Have a test coming up?</div>
               <div className="text-[13.5px] text-muted">Get a day-by-day plan that follows your mastery: weak skills first, spaced reviews, and a practice test before the day.</div>

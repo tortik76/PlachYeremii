@@ -125,7 +125,7 @@ export function Focus({ tasks }: { tasks: { title: string; href: string }[] }) {
   const onBreak = phase !== "focus";
 
   return (
-    <div className={clsx("relative flex min-h-screen flex-col transition-colors duration-1000", onBreak ? "bg-[#07110d]" : "bg-bg")}>
+    <div className={clsx("relative flex min-h-screen flex-col transition-colors duration-1000", onBreak ? "bg-surface-2" : "bg-bg")}>
       <header className="flex items-center justify-between px-5 py-4">
         <Link href="/student" onClick={logFocus} className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-muted hover:bg-surface hover:text-fg">
           <ArrowLeft className="h-4 w-4" /> Leave focus
@@ -138,7 +138,7 @@ export function Focus({ tasks }: { tasks: { title: string; href: string }[] }) {
         </div>
         <button
           onClick={() => setSoundsOpen((o) => !o)}
-          className={clsx("inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[13px]", anySound ? "bg-accent-soft text-accent-strong" : "text-muted hover:bg-surface hover:text-fg")}
+          className={clsx("inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[13px]", anySound ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface hover:text-fg")}
         >
           <Headphones className="h-4 w-4" /> Sounds{anySound ? " on" : ""}
         </button>
@@ -156,7 +156,7 @@ export function Focus({ tasks }: { tasks: { title: string; href: string }[] }) {
             {tasks.length > 0 && !running && (
               <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                 {tasks.map((t) => (
-                  <button key={t.title} onClick={() => setTask(t.title)} className={clsx("rounded-full border px-3 py-1 text-[12px]", task === t.title ? "border-accent/50 text-fg" : "border-line text-faint hover:text-fg")}>
+                  <button key={t.title} onClick={() => setTask(t.title)} className={clsx("rounded-md border px-3 py-1 text-[12px]", task === t.title ? "border-accent/50 text-fg" : "border-line text-faint hover:text-fg")}>
                     {t.title}
                   </button>
                 ))}
@@ -174,12 +174,12 @@ export function Focus({ tasks }: { tasks: { title: string; href: string }[] }) {
 
         <div className="relative">
           <svg width="300" height="300" className="-rotate-90">
-            <circle cx="150" cy="150" r="140" stroke="#171a23" strokeWidth="4" fill="none" />
+            <circle cx="150" cy="150" r="140" stroke="#e2ddd3" strokeWidth="4" fill="none" />
             <circle
               cx="150"
               cy="150"
               r="140"
-              stroke={onBreak ? "#3ccf8e" : "#8b7bff"}
+              stroke={onBreak ? "#2f6b4f" : "#1f3d33"}
               strokeWidth="4"
               fill="none"
               strokeLinecap="round"
@@ -200,7 +200,7 @@ export function Focus({ tasks }: { tasks: { title: string; href: string }[] }) {
           </button>
           <button
             onClick={() => setRunning((r) => !r)}
-            className={clsx("flex h-16 w-16 items-center justify-center rounded-full text-white shadow-lg transition-transform hover:scale-105", onBreak ? "bg-good text-[#06210f]" : "bg-accent")}
+            className={clsx("flex h-16 w-16 items-center justify-center rounded-full text-white transition-colors", onBreak ? "bg-good" : "bg-accent hover:bg-accent-strong")}
             aria-label={running ? "Pause" : "Start"}
           >
             {running ? <Pause className="h-7 w-7" /> : <Play className="ml-1 h-7 w-7" />}
@@ -232,7 +232,7 @@ export function Focus({ tasks }: { tasks: { title: string; href: string }[] }) {
               <div className="flex items-center gap-4 text-[12.5px] text-muted">
                 <label className="flex items-center gap-2">
                   Focus
-                  <select value={focusMin} onChange={(e) => (setFocusMin(+e.target.value), setLeft(+e.target.value * 60))} className="rounded-lg border border-line bg-surface px-2 py-1 text-fg">
+                  <select value={focusMin} onChange={(e) => (setFocusMin(+e.target.value), setLeft(+e.target.value * 60))} className="rounded-md border border-line bg-surface px-2 py-1 text-fg">
                     {[15, 20, 25, 30, 45, 50].map((m) => (
                       <option key={m} value={m}>
                         {m} min
@@ -242,7 +242,7 @@ export function Focus({ tasks }: { tasks: { title: string; href: string }[] }) {
                 </label>
                 <label className="flex items-center gap-2">
                   Break
-                  <select value={breakMin} onChange={(e) => setBreakMin(+e.target.value)} className="rounded-lg border border-line bg-surface px-2 py-1 text-fg">
+                  <select value={breakMin} onChange={(e) => setBreakMin(+e.target.value)} className="rounded-md border border-line bg-surface px-2 py-1 text-fg">
                     {[3, 5, 10].map((m) => (
                       <option key={m} value={m}>
                         {m} min
@@ -264,7 +264,7 @@ export function Focus({ tasks }: { tasks: { title: string; href: string }[] }) {
               { icon: Droplets, t: "Drink water" },
               { icon: Eye, t: "Look far away" },
             ].map((x) => (
-              <div key={x.t} className="flex flex-col items-center gap-2 rounded-2xl border border-good/15 bg-good/[0.04] p-4 text-[12.5px] text-fg-soft">
+              <div key={x.t} className="flex flex-col items-center gap-2 rounded-xl border border-good/15 bg-good-soft p-4 text-[12.5px] text-fg-soft">
                 <x.icon className="h-5 w-5 text-good" /> {x.t}
               </div>
             ))}
@@ -272,8 +272,8 @@ export function Focus({ tasks }: { tasks: { title: string; href: string }[] }) {
         )}
 
         {!onBreak && (recall || recallLoading) && (
-          <div className="mt-10 w-full max-w-lg rounded-2xl border border-line bg-surface p-5 animate-rise">
-            <div className="mb-2 flex items-center gap-2 text-[12px] font-medium text-accent-strong">
+          <div className="mt-10 w-full max-w-lg rounded-xl border border-line bg-surface p-5 animate-rise">
+            <div className="mb-2 flex items-center gap-2 text-[12px] font-medium text-accent">
               <Brain className="h-4 w-4" /> Quick recall before you continue
             </div>
             {recallLoading ? (
@@ -309,7 +309,7 @@ export function Focus({ tasks }: { tasks: { title: string; href: string }[] }) {
       </main>
 
       {soundsOpen && (
-        <div className="absolute right-4 top-16 z-20 w-80 rounded-2xl border border-line bg-surface-2 p-5 shadow-2xl animate-rise">
+        <div className="absolute right-4 top-16 z-20 w-80 rounded-xl border border-line bg-surface p-5 shadow-pop animate-rise">
           <div className="mb-1 text-[14px] font-medium">Sound mixer</div>
           <p className="mb-4 text-[11.5px] leading-relaxed text-muted">
             Optional. Sounds can mask background noise and help some people relax, but research on improving learning is mixed (noise helped some learners with attention difficulties and slightly hurt others). Silence is a fine default.

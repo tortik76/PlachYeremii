@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 export type CMNode = { id: string; label: string; group?: number };
 export type CMLink = { source: string; target: string; label: string };
 
-const GROUP_COLORS = ["#8b7bff", "#3ccf8e", "#f2b14c", "#5aa9ff", "#f472b6", "#2dd4bf"];
+const GROUP_COLORS = ["#1f3d33", "#6a845f", "#a9762f", "#3b5c78", "#7a3b36", "#8a7a4a"];
 
 /** Tiny force-directed layout (no external deps), computed once then draggable. */
 function layout(nodes: CMNode[], links: CMLink[], w: number, h: number) {
@@ -120,7 +120,7 @@ export function ConceptMap({
       <svg width={w} height={height} className="absolute inset-0">
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#4a5168" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#6f736b" />
           </marker>
         </defs>
         {links.map((l, i) => {
@@ -137,11 +137,11 @@ export function ConceptMap({
           const ey = b.y - (dy / d) * 20;
           return (
             <g key={i}>
-              <line x1={a.x} y1={a.y} x2={ex} y2={ey} stroke="#3a4054" strokeWidth={1.5} markerEnd="url(#arrow)" />
+              <line x1={a.x} y1={a.y} x2={ex} y2={ey} stroke="#cfc9bc" strokeWidth={1.5} markerEnd="url(#arrow)" />
               {l.label && (
                 <g transform={`translate(${mx},${my})`}>
-                  <rect x={-(l.label.length * 3.2 + 8)} y={-9} width={l.label.length * 6.4 + 16} height={18} rx={9} fill="#0e1016" stroke="#252a38" />
-                  <text textAnchor="middle" dy="4" fontSize="10.5" fill="#8b93a7">
+                  <rect x={-(l.label.length * 3.2 + 8)} y={-9} width={l.label.length * 6.4 + 16} height={18} rx={9} fill="#ffffff" stroke="#e2ddd3" />
+                  <text textAnchor="middle" dy="4" fontSize="10.5" fill="#5e625c">
                     {l.label}
                   </text>
                 </g>
@@ -165,12 +165,12 @@ export function ConceptMap({
               if (drag.current && !drag.current.moved) onNodeClick?.(n.id);
               drag.current = null;
             }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 cursor-grab whitespace-nowrap rounded-xl border px-3 py-1.5 text-[13px] font-medium shadow-lg active:cursor-grabbing"
+            className="absolute -translate-x-1/2 -translate-y-1/2 cursor-grab whitespace-nowrap rounded-lg border px-3 py-1.5 text-[13px] font-medium shadow-card active:cursor-grabbing"
             style={{
               left: p.x,
               top: p.y,
-              background: selected === n.id ? c : "#191c26",
-              color: selected === n.id ? "#0a0b10" : "#e8eaf0",
+              background: selected === n.id ? c : "#f3f0ea",
+              color: selected === n.id ? "#ffffff" : "#191a18",
               borderColor: c + (selected === n.id ? "" : "80"),
             }}
           >

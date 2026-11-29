@@ -82,7 +82,7 @@ export function Quiz({ title, questions, kind, skillId }: { title: string; quest
         <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
         {!done && <span className="ml-auto text-[13px] text-muted">{i + 1} / {questions.length}</span>}
       </div>
-      <Bar value={(i + (res ? 1 : 0)) / questions.length} color="#8b7bff" className="mb-8" />
+      <Bar value={(i + (res ? 1 : 0)) / questions.length} color="#1f3d33" className="mb-8" />
 
       {!done && q && (
         <div key={q.id} className="animate-rise">
@@ -143,7 +143,7 @@ export function Quiz({ title, questions, kind, skillId }: { title: string; quest
 
           {res && (
             <div className="mt-6 space-y-3 animate-rise">
-              <div className={clsx("rounded-2xl border p-4", res.correct ? "border-good/30 bg-good-soft" : "border-bad/30 bg-bad-soft")}>
+              <div className={clsx("rounded-xl border p-4", res.correct ? "border-good/30 bg-good-soft" : "border-bad/30 bg-bad-soft")}>
                 <div className={clsx("mb-1 flex items-center gap-2 font-medium", res.correct ? "text-good" : "text-bad")}>
                   {res.correct ? <CheckCircle2 className="h-4 w-4" /> : <CircleX className="h-4 w-4" />}
                   {res.correct ? "Correct" : "Not quite"}
@@ -154,7 +154,7 @@ export function Quiz({ title, questions, kind, skillId }: { title: string; quest
                     <summary className="cursor-pointer">Show the correct order</summary>
                     <div className="mt-2 space-y-1">
                       {parseLines(res.correctAnswer).map((l, k) => (
-                        <div key={k} className="rounded-lg bg-bg-soft px-2.5 py-1 font-mono text-[12.5px] text-fg-soft">
+                        <div key={k} className="rounded-lg bg-surface-2 px-2.5 py-1 font-mono text-[12.5px] text-fg-soft">
                           <span className="mr-2 text-faint">{k + 1}.</span>
                           {l}
                         </div>
@@ -170,7 +170,7 @@ export function Quiz({ title, questions, kind, skillId }: { title: string; quest
                 )}
               </div>
               {res.misconception && (
-                <div className="flex gap-3 rounded-2xl border border-line bg-surface p-4">
+                <div className="flex gap-3 rounded-xl border border-line bg-surface p-4">
                   <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
                   <div>
                     <div className="text-[13.5px] font-medium">Common mix-up: {res.misconception.label}</div>
@@ -179,7 +179,7 @@ export function Quiz({ title, questions, kind, skillId }: { title: string; quest
                 </div>
               )}
               {res.hypercorrection && (
-                <div className="flex gap-3 rounded-2xl border border-warn/30 bg-warn-soft p-4 text-[13px] text-fg-soft">
+                <div className="flex gap-3 rounded-xl border border-warn/30 bg-warn-soft p-4 text-[13px] text-fg-soft">
                   <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
                   You were certain, but this was wrong. That's actually great news: confident mistakes are the easiest to fix once you see why. We'll ask you again in a few hours.
                 </div>
@@ -200,7 +200,7 @@ export function Quiz({ title, questions, kind, skillId }: { title: string; quest
           </div>
           <p className="mt-2 text-[14px] text-muted">{isTest ? `Saved as your ${kind === "pretest" ? "pre-test" : "post-test"} score. Compare them in Progress.` : "Missed questions were added to your spaced review queue."}</p>
           {confAcc != null && (
-            <div className="mx-auto mt-6 max-w-sm rounded-2xl border border-line bg-surface p-4 text-left">
+            <div className="mx-auto mt-6 max-w-sm rounded-xl border border-line bg-surface p-4 text-left">
               <div className="text-[12.5px] text-muted">Calibration</div>
               <div className="mt-1 text-[14px]">
                 When you felt sure, you were right <span className="font-semibold">{Math.round(confAcc * 100)}%</span> of the time.
@@ -268,7 +268,7 @@ function Parsons({ pool, order, setOrder, disabled, model }: { pool: string[]; o
           e.preventDefault();
           dropPool();
         }}
-        className={clsx("min-h-28 rounded-2xl border-2 border-dashed p-2 transition-colors", hover === "pool" ? "border-accent/50 bg-accent-soft" : "border-line bg-bg-soft")}
+        className={clsx("min-h-28 rounded-xl border-2 border-dashed p-2 transition-colors", hover === "pool" ? "border-accent/50 bg-accent-soft" : "border-line bg-surface-2")}
       >
         <div className="mb-1.5 px-1 text-[11.5px] font-medium uppercase tracking-wide text-faint">Lines</div>
         <div className="space-y-1.5">
@@ -294,7 +294,7 @@ function Parsons({ pool, order, setOrder, disabled, model }: { pool: string[]; o
         </div>
       </div>
 
-      <div className={clsx("min-h-28 rounded-2xl border-2 border-dashed p-2 transition-colors", hover === order.length && drag.current ? "border-accent/50 bg-accent-soft" : "border-line bg-bg-soft")}>
+      <div className={clsx("min-h-28 rounded-xl border-2 border-dashed p-2 transition-colors", hover === order.length && drag.current ? "border-accent/50 bg-accent-soft" : "border-line bg-surface-2")}>
         <div className="mb-1.5 px-1 text-[11.5px] font-medium uppercase tracking-wide text-faint">Your solution</div>
         <div className="space-y-1.5">
           {order.map((l, i) => {

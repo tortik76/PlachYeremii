@@ -37,9 +37,9 @@ export function RolePicker() {
             key={r}
             onClick={() => go({ role: r }, r)}
             disabled={!!busy}
-            className="group flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 text-left transition-all hover:-translate-y-0.5 hover:border-accent/50 hover:bg-surface-2 disabled:opacity-60"
+            className="group flex items-center gap-4 rounded-xl border border-line bg-surface p-5 text-left transition-colors hover:border-accent/40 hover:bg-surface-2 disabled:opacity-60"
           >
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-strong">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-2 text-accent">
               <Icon className="h-6 w-6" />
             </div>
             <div className="min-w-0 flex-1">
@@ -58,7 +58,7 @@ export function RolePicker() {
               key={r}
               onClick={() => setRole(r)}
               disabled={!!busy}
-              className={`rounded-lg border px-3 py-1.5 text-[12.5px] capitalize transition-colors disabled:opacity-60 ${role === r ? "border-accent/60 bg-accent-soft text-fg" : "border-line text-muted hover:text-fg"}`}
+              className={`rounded-md border px-3 py-1.5 text-[12.5px] capitalize transition-colors disabled:opacity-60 ${role === r ? "border-accent/40 bg-accent-soft text-fg" : "border-line text-muted hover:text-fg"}`}
             >
               {r}
             </button>
@@ -76,12 +76,12 @@ export function RolePicker() {
             onChange={(e) => setName(e.target.value)}
             placeholder={role === "teacher" ? "Your name, e.g. Ms. Novak" : "Your name, e.g. Alex Rivera"}
             maxLength={40}
-            className="h-12 w-full rounded-xl border border-line bg-surface px-4 text-[15px] outline-none placeholder:text-faint focus:border-accent/60"
+            className="h-12 w-full rounded-md border border-line bg-surface px-4 text-[15px] outline-none placeholder:text-faint focus:border-accent/60"
           />
           <button
             type="submit"
             disabled={busy !== null || name.trim().length < 2}
-            className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-accent px-5 font-medium text-white shadow-[0_8px_24px_-8px_#8b7bff] transition-all hover:brightness-110 disabled:opacity-50"
+            className="inline-flex h-12 shrink-0 items-center gap-2 rounded-md bg-accent px-5 font-medium text-white transition-colors hover:bg-accent-strong disabled:opacity-50"
           >
             {busy === "name" ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowRight className="h-5 w-5" />}
           </button>
@@ -95,7 +95,7 @@ export function RolePicker() {
             key={r}
             onClick={() => go({ role: r, blank: true }, `blank-${r}`)}
             disabled={!!busy}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-fg-soft transition-colors hover:border-accent/50 hover:text-fg disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-fg-soft transition-colors hover:border-accent/40 hover:text-fg disabled:opacity-60"
           >
             {busy === `blank-${r}` && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Blank {r}

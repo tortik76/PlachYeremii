@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
 
-// Validated categorical pair for the dark surface (#13151d): violet + teal.
-export const SERIES = ["#8b7bff", "#0fb5a6"];
+// Restrained pair for the paper surface: deep green + ochre.
+export const SERIES = ["#1f3d33", "#a9762f"];
 
 function Tooltip({ x, y, children }: { x: number; y: number; children: React.ReactNode }) {
   return (
-    <div className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-line bg-surface-3 px-2.5 py-1.5 text-[11.5px] text-fg shadow-xl" style={{ left: x, top: y - 8 }}>
+    <div className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-line bg-surface-3 px-2.5 py-1.5 text-[11.5px] text-fg shadow-pop" style={{ left: x, top: y - 8 }}>
       {children}
     </div>
   );
@@ -92,12 +92,12 @@ export function Line({ data, height = 140, color = SERIES[0], unit = "%" }: { da
         }}
       >
         {[25, 50, 75].map((g) => (
-          <line key={g} x1={0} x2={W} y1={y(g)} y2={y(g)} stroke="#1c202b" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+          <line key={g} x1={0} x2={W} y1={y(g)} y2={y(g)} stroke="#e2ddd3" strokeWidth={1} vectorEffect="non-scaling-stroke" />
         ))}
         {segs.map((d, i) => (
           <path key={i} d={d} fill="none" stroke={color} strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
         ))}
-        {hover != null && <line x1={x(hover)} x2={x(hover)} y1={0} y2={height} stroke="#3a4054" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
+        {hover != null && <line x1={x(hover)} x2={x(hover)} y1={0} y2={height} stroke="#c9c3b6" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
       </svg>
       {data.map((d, i) =>
         d.value != null ? (
@@ -110,7 +110,7 @@ export function Line({ data, height = 140, color = SERIES[0], unit = "%" }: { da
       )}
       {hover != null && (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-line bg-surface-3 px-2.5 py-1.5 text-[11.5px] shadow-xl"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-line bg-surface-3 px-2.5 py-1.5 text-[11.5px] shadow-pop"
           style={{ left: `${(x(hover) / W) * 100}%`, top: -6 }}
         >
           <span className="font-medium">{data[hover].value == null ? "no activity" : `${data[hover].value}${unit}`}</span> <span className="text-muted">· {data[hover].hint ?? data[hover].label}</span>
