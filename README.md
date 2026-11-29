@@ -13,16 +13,16 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-On the landing page, pick an account. There is no sign-up in demo mode.
+On the landing page, pick an account — or sign in with your own name. There is no sign-up in demo mode.
 
 | Button | Account | Contents |
 |---|---|---|
 | **I'm a student** | Alex Rivera | Class 10B, three weeks of history |
 | **I'm a teacher** | Ms. Novak | Class 10B (24 students, join code `PY7K2Q`) and 10A (empty, `PY3M8D`) |
-| **Blank student** | New Student | Completely empty: no classes, no history |
-| **Blank teacher** | New Teacher | Completely empty: no classes |
+| **Blank student / teacher** | New Student / New Teacher | Completely empty: no classes, no history |
+| **Your name + role** | your own account | Starts empty and grows through real use; returning users appear under "continue as" |
 
-The SQLite database (`data/mentora.db`) seeds itself on first run. Use **avatar menu → Switch role** to change accounts, or **Reset demo data** to start over. This resets every account, including the blank ones.
+The SQLite database (`data/mentora.db`) seeds itself on first run. Use **avatar menu → Switch role** to change accounts, or **avatar menu → Load demo class** to reset to the seeded demo (this wipes every account, including yours and the blank ones).
 
 ## Testing
 
@@ -47,7 +47,7 @@ AI: **DeepSeek V4.1 Flash** (`deepseek-v4.1-flash`) through the PERUN gateway. E
 | **Today** | Shows "what to do next" first: due reviews, teacher quizzes, assignments by due date, and the weakest skill. Mastery rings, streak, AI weekly summary. Students can be in **several classes**: the sidebar class switcher changes the active one or joins another by code. |
 | **Tutor** | A pedagogy engine picks the teaching mode from BKT mastery (novice → worked example, developing → Socratic, proficient → "why?" questions). Students can override it: Socratic, worked example, fill-the-gaps, quiz me, **Teach Sam** (protégé effect), simple words, why. RAG over class and personal materials with **page citations**. Remembers past misconceptions. Chat history. Photo input. |
 | **Assignments** | Python editor (CodeMirror), tests run in **Pyodide** inside a Web Worker (infinite-loop timeout), confidence rating before each run, AI misconception tagging, gated **hint ladder** with answer-leak guardrail, escalate-to-teacher, exit ticket, mastery update. |
-| **Practice** | **FSRS** spaced repetition (`ts-fsrs`) with interleaved due cards. Quizzes (multiple choice with misconception-tagged distractors, short answers graded by AI). Confidence → calibration feedback, hypercorrection re-tests, missed items join the review queue. **Pre/post tests** measure learning gain. |
+| **Practice** | **FSRS** spaced repetition (`ts-fsrs`) with interleaved due cards. Quizzes (multiple choice with misconception-tagged distractors, short answers graded by AI) and **Parsons problems** — drag shuffled code lines (plus plausible distractors) into a working program. Confidence → calibration feedback, hypercorrection re-tests, missed items join the review queue. **Pre/post tests** measure learning gain. |
 | **Roadmap** | Skill graph with prerequisites and mastery-based unlocking. An AI **day-by-day study plan** toward a goal date that respects prerequisites and includes spaced, interleaved reviews and a practice test. |
 | **Library** | Upload PDF / DOCX / PPTX / TXT / **photos (in-browser OCR)**. Content is chunked, embedded, and searched with hybrid vector + BM25 retrieval. Generate flashcards, quizzes, **interactive lessons** (check questions every 2–3 slides, recall slide) and **concept maps**. **Student-as-author** modes: build your own slides or concept map and get AI coaching. |
 | **Focus mode** | Pomodoro (adjustable, long break after 4) or Flowtime. Distraction-free screen, Web Audio **sound mixer** (rain, pink/brown/white noise, waves, 10 Hz binaural; opt-in and honestly labelled), break screen, and a **recall question after each break**. |
@@ -59,7 +59,7 @@ AI: **DeepSeek V4.1 Flash** (`deepseek-v4.1-flash`) through the PERUN gateway. E
 | **Overview** | Stats, help requests, at-risk flags (low accuracy, hint dependence, inactivity, overconfidence), top misconceptions with an **intervention generator**, skill × student **heatmap**, stuck points per assignment, AI-clustered **exit tickets**, class learning gain. |
 | **Ask AI** | Streaming chat over structured aggregates (mastery matrix, misconception counts, stuck items, exit tickets). It always ends with concrete next actions. |
 | **Students** | Sorted so the students who need help come first. Each student page has an AI summary, mastery, accuracy trend, misconceptions, their **latest code** per assignment, and recent activity. |
-| **Content** | **Approval queue** for AI-generated questions (approve / edit / reject; distractors show misconception tags), materials with extracted skills, quiz assignment, and AI lessons with **speaker notes**. |
+| **Content** | **Approval queue** for AI-generated questions (approve / edit / reject; distractors show misconception tags; Parsons problems show the solution order and distractor lines), materials with extracted skills, quiz assignment, and AI lessons with **speaker notes**. |
 | **Assignments** | Completion and stuck stats, a **Socratic-only** policy toggle, and **AI-authored exercises** that run the reference solution against the generated tests in the browser before you can publish. |
 | **Classes** | Multiple classes and a class switcher. A new class gets a join code and starts either with the Python Foundations skill map or **empty**, in which case skills come from uploaded materials. Empty classes show a get-started checklist. |
 

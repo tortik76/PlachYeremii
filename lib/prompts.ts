@@ -131,6 +131,15 @@ Return JSON: {"title": string, "questions": [{"type": "mcq"|"short", "prompt": s
   };
 }
 
+export function genParsonsPrompt(source: string, n: number, skills: string[]) {
+  return {
+    system: `You create Parsons problems: the student rebuilds a short program by dragging shuffled code lines into the correct order. ${GEN_RULES}
+Rules: 4–7 lines per problem, one logical step per line. Lines are plain Python — no markdown backticks, keep the leading spaces for indentation (e.g. "    total += n"). The correct order must be the only sensible one. Add 1–2 distractor lines that look plausible but are wrong (an off-by-one, a line that resets the accumulator, print instead of return, ...).
+Return JSON: {"title": string, "problems": [{"prompt": string (the task, 1–2 sentences), "lines": string[] (the solution lines in correct order), "distractors": string[] (1–2 wrong lines), "explanation": string, "skill": string (one of: ${skills.join(", ")}), "difficulty": 1|2|3, "bloom": "apply"|"analyze"|"understand"}]}`,
+    user: `Make ${n} Parsons problems.\n\nSOURCE:\n${source}`,
+  };
+}
+
 export function genPresentationPrompt(source: string, topic: string, audience: "student" | "teacher") {
   return {
     system: `You create an INTERACTIVE presentation (not passive slides). ${GEN_RULES}

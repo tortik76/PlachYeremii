@@ -12,7 +12,7 @@ export default async function Content({ searchParams }: { searchParams: Promise<
   const pending = all<{ id: string; set_id: string | null; skill_id: string | null; type: string; prompt: string; answer: string; options_json: string | null; explanation: string | null; source: string | null }>(
     "SELECT id, set_id, skill_id, type, prompt, answer, options_json, explanation, source FROM items WHERE class_id = ? AND approved = 0 ORDER BY created_at DESC",
     classId,
-  ).map((i) => ({ ...i, options: j<{ text: string; tag?: string }[]>(i.options_json, []) }));
+  ).map((i) => ({ ...i, options: j<{ text: string; tag?: string }[]>(i.options_json, []), optionsJson: i.options_json }));
   const sets = all<{ id: string; title: string; kind: string; assigned: number; meta_json: string; created_at: number; source: string }>(
     "SELECT id, title, kind, assigned, meta_json, created_at, source FROM item_sets WHERE class_id = ? ORDER BY created_at DESC",
     classId,

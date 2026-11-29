@@ -289,7 +289,7 @@ function UserMenu({ user, role, compact, onDone, extra = [], allowDemoReset = fa
     router.refresh();
   };
   const reset = async () => {
-    if (!confirm("Reset the demo? All changes made during this demo will be lost.")) return;
+    if (!confirm("Load the demo class? This WIPES the current database — all real accounts, materials and progress will be lost.")) return;
     setBusy("reset");
     await api("/api/demo/reset", {});
     setBusy(null);
@@ -319,7 +319,7 @@ function UserMenu({ user, role, compact, onDone, extra = [], allowDemoReset = fa
             <LogOut className="h-4 w-4" /> {busy === "out" ? "Switching…" : "Switch role"}
           </button>
           {allowDemoReset && role === "teacher" && <button onClick={reset} className="flex w-full items-center gap-2.5 px-3 py-2 text-[13px] text-fg-soft hover:bg-surface-3">
-            <RotateCcw className="h-4 w-4" /> {busy === "reset" ? "Resetting…" : "Reset demo data"}
+            <RotateCcw className="h-4 w-4" /> {busy === "reset" ? "Loading…" : "Load demo class"}
           </button>}
           <div className="border-t border-line px-3 py-2 text-[11px] text-faint">
             <MessageSquareText className="mr-1 inline h-3 w-3" /> AI: DeepSeek V4.1 Flash

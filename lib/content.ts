@@ -1,7 +1,7 @@
 // AI content generation grounded in class/personal materials. SERVER ONLY.
 import { chatJSON } from "./ai";
 import { all, get, run, uid } from "./db";
-import { genConceptMapPrompt, genFlashcardsPrompt, genPresentationPrompt, genQuizPrompt } from "./prompts";
+import { genConceptMapPrompt, genFlashcardsPrompt, genParsonsPrompt, genPresentationPrompt, genQuizPrompt } from "./prompts";
 import { search } from "./rag";
 
 export type Source = { materialId?: string | null; skillId?: string | null; topic?: string | null };
@@ -82,6 +82,43 @@ export async function generateQuiz(src: Source, scope: { classId: string | null;
     );
   }
   run("INSERT INTO item_sets VALUES (?,?,?,?,?,?,?,?,?,?)", setId, scope.role === "teacher" ? scope.classId : null, scope.ownerId, res.title || `Quiz · ${label}`, kind, src.skillId ?? null, 0, "ai", JSON.stringify({ itemIds: ids }), now);
+  return { setId, count: ids.length };
+}
+
+export async function generateParsons(src: Source, scope: { classId: string | null; ownerId: string; role: string }, n = 4) {
+  const { text, label } = await sourceText(src, scope);
+  const skills = skillIds(scope.classId);
+  const p = genParsonsPrompt(text, n, skills.map((s) => s.id));
+  const res = await chatJSON<{ title: string; problems: { prompt: string; lines: string[]; distractors?: string[]; explanation: string; skill: string; difficulty: number; bloom: string }[] }>({
+    messages: [{ role: "system", content: p.system }, { role: "user", content: p.user }],
+    maxTokens: 4000,
+  });
+  const setId = uid("set_");
+  const now = Date.now();
+  const approved = scope.role === "teacher" ? 0 : 1;
+  const ids: string[] = [];
+  const clean = (l: unknown) => String(l ?? "").replace(/`/g, "").replace(/^\s*(python|py)\s*$/i, "").replace(/\s+$/, "");
+  for (const q of res.problems ?? []) {
+    if (!q.prompt || !Array.isArray(q.lines)) continue;
+    const seen = new Set<string>();
+    const lines: string[] = [];
+    for (const raw of q.lines.slice(0, 10)) {
+      const l = clean(raw);
+      if (!l || seen.has(l)) continue;
+      seen.add(l);
+      lines.push(l);
+    }
+    if (lines.length < 3) continue; // drop malformed
+    const distractors = [...new Set((q.distractors ?? []).map(clean).filter((l) => l && !seen.has(l)))].slice(0, 2);
+    const id = uid("it_");
+    ids.push(id);
+    run(
+      "INSERT INTO items VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+      id, scope.role === "teacher" ? scope.classId : null, scope.ownerId, setId, resolveSkill(q.skill, skills, src.skillId ?? null), "parsons", q.prompt, JSON.stringify(lines),
+      JSON.stringify({ distractors }), q.explanation ?? null, q.difficulty ?? 2, q.bloom ?? "apply", approved, `AI · ${label}`, now,
+    );
+  }
+  run("INSERT INTO item_sets VALUES (?,?,?,?,?,?,?,?,?,?)", setId, scope.role === "teacher" ? scope.classId : null, scope.ownerId, res.title || `Code order · ${label}`, "parsons", src.skillId ?? null, 0, "ai", JSON.stringify({ itemIds: ids }), now);
   return { setId, count: ids.length };
 }
 

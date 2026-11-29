@@ -222,13 +222,13 @@ word_counts("the cat and the hat")
   },
 ];
 
-// ---------- Item bank (flashcards + multiple choice) ----------
+// ---------- Item bank (flashcards + multiple choice + Parsons) ----------
 export type ItemSeed = {
   skill: string;
-  type: "flashcard" | "mcq" | "short";
+  type: "flashcard" | "mcq" | "short" | "parsons";
   prompt: string;
-  answer: string;
-  options?: { text: string; tag?: string }[]; // tag = misconception if chosen (mcq distractors)
+  answer: string; // mcq: correct option text · short: model answer · parsons: JSON array of solution lines in order
+  options?: { text: string; tag?: string }[] | { distractors: string[] }; // mcq distractors (tag = misconception) · parsons distractor lines
   explanation?: string;
   difficulty: 1 | 2 | 3;
   bloom: "remember" | "understand" | "apply" | "analyze";
@@ -254,12 +254,15 @@ export const ITEMS: ItemSeed[] = [
   { skill: "loops", type: "mcq", prompt: "How many times does `for i in range(5):` run?", answer: "5", options: [{ text: "5" }, { text: "6", tag: "off-by-one" }, { text: "4", tag: "off-by-one" }, { text: "Forever", tag: "infinite-loop" }], explanation: "range(5) produces 0,1,2,3,4 — five values.", difficulty: 1, bloom: "apply" },
   { skill: "loops", type: "mcq", prompt: "What does this print?\n```python\nfor n in [1, 2, 3]:\n    total = 0\n    total += n\nprint(total)\n```", answer: "3", options: [{ text: "3" }, { text: "6", tag: "accumulator-reset" }, { text: "0", tag: "accumulator-reset" }, { text: "1" }], explanation: "`total = 0` is inside the loop, so it resets every time. Only the last value (3) survives.", difficulty: 2, bloom: "analyze" },
   { skill: "loops", type: "short", prompt: "In one or two sentences: why does `for i in range(len(nums)): if i % 2 == 0: ...` NOT test whether the numbers are even?", answer: "Because i is the index (position), not the value. To test the number you need nums[i] % 2 or loop over the values directly.", explanation: "Index vs value confusion is a classic loop misconception.", difficulty: 3, bloom: "analyze" },
+  { skill: "loops", type: "parsons", prompt: "Rebuild the program: it prints the sum of all even numbers from 1 to 10.", answer: JSON.stringify(["total = 0", "for n in range(1, 11):", "    if n % 2 == 0:", "        total += n", "print(total)"]), options: { distractors: ["total = 1", "        total += 1"] }, explanation: "The accumulator starts before the loop. Inside, test n % 2 == 0 and add n itself — not 1.", difficulty: 2, bloom: "apply" },
+  { skill: "loops", type: "parsons", prompt: "Rebuild the program: it prints every character of the word on its own line, then the total count.", answer: JSON.stringify(["word = \"python\"", "count = 0", "for ch in word:", "    print(ch)", "    count += 1", "print(count)"]), options: { distractors: ["count = 1", "print(ch, count)"] }, explanation: "Print the character first, then update the counter; the final print runs after the loop ends.", difficulty: 2, bloom: "apply" },
   // functions
   { skill: "functions", type: "flashcard", prompt: "What does a function return if it has no `return` statement?", answer: "`None`.", difficulty: 1, bloom: "remember" },
   { skill: "functions", type: "flashcard", prompt: "What is the difference between `print(x)` and `return x` inside a function?", answer: "`print` only shows x on screen. `return` hands x back to the caller so it can be stored or used.", difficulty: 1, bloom: "understand" },
   { skill: "functions", type: "flashcard", prompt: "Parameter vs argument?", answer: "Parameter = the name in the function definition. Argument = the actual value passed in the call.", difficulty: 1, bloom: "remember" },
   { skill: "functions", type: "mcq", prompt: "```python\ndef double(x):\n    print(x * 2)\n\ny = double(4)\n```\nWhat is `y`?", answer: "None", options: [{ text: "None" }, { text: "8", tag: "print-vs-return" }, { text: "4" }, { text: "An error", tag: "print-vs-return" }], explanation: "The function prints 8 but returns nothing, so y is None.", difficulty: 2, bloom: "analyze" },
   { skill: "functions", type: "mcq", prompt: "```python\ndef has_neg(nums):\n    for n in nums:\n        if n < 0: return True\n        else: return False\n```\nWhat does `has_neg([1, -5])` return?", answer: "False", options: [{ text: "False" }, { text: "True", tag: "early-return" }, { text: "None" }, { text: "-5" }], explanation: "It returns on the very first element (1) — the loop never sees -5. The `return False` belongs after the loop.", difficulty: 3, bloom: "analyze" },
+  { skill: "functions", type: "parsons", prompt: "Rebuild a function that returns the last element of a list, or None if the list is empty.", answer: JSON.stringify(["def last(items):", "    if not items:", "        return None", "    return items[-1]"]), options: { distractors: ["    print(items[-1])"] }, explanation: "Handle the empty case first, then return (not print) the last item.", difficulty: 2, bloom: "apply" },
   // strings
   { skill: "strings", type: "flashcard", prompt: "What does `\"python\"[1:4]` give?", answer: "`\"yth\"` — indices 1, 2, 3 (the end index 4 is excluded).", difficulty: 1, bloom: "apply" },
   { skill: "strings", type: "flashcard", prompt: "Does `s.upper()` change `s`?", answer: "No. Strings are immutable — `upper()` returns a **new** string. Use `s = s.upper()` to keep it.", difficulty: 2, bloom: "understand" },

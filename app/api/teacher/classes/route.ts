@@ -1,6 +1,8 @@
 import { all, get, run, uid } from "@/lib/db";
 import { apiUser } from "@/lib/session";
 import { DEMO_CLASS_ID } from "@/lib/constants";
+import { seedSkillMap } from "@/lib/seed";
+import { db } from "@/lib/db";
 import { bad, ok, route } from "@/lib/api";
 
 function code() {
@@ -21,8 +23,14 @@ export const POST = route(async (req: Request) => {
   run("INSERT INTO classes VALUES (?,?,?,?,?,?)", id, user.id, n.slice(0, 80), String(subject || "General").slice(0, 60), jc, Date.now());
   // Optionally start with the Python Foundations skill map; otherwise skills come from uploaded materials.
   if (template) {
-    for (const s of all<any>("SELECT * FROM skills WHERE class_id = ?", DEMO_CLASS_ID)) run("INSERT INTO skills VALUES (?,?,?,?,?,?,?)", s.id, id, s.name, s.description, s.col, s.row, s.ord);
-    for (const e of all<any>("SELECT * FROM skill_edges WHERE class_id = ?", DEMO_CLASS_ID)) run("INSERT INTO skill_edges VALUES (?,?,?)", id, e.from_id, e.to_id);
+    // copy the demo class map if it is loaded, else seed the base Python map
+    const demoSkills = all<any>("SELECT * FROM skills WHERE class_id = ?", DEMO_CLASS_ID);
+    if (demoSkills.length > 0) {
+      for (const s of demoSkills) run("INSERT INTO skills VALUES (?,?,?,?,?,?,?)", s.id, id, s.name, s.description, s.col, s.row, s.ord);
+      for (const e of all<any>("SELECT * FROM skill_edges WHERE class_id = ?", DEMO_CLASS_ID)) run("INSERT INTO skill_edges VALUES (?,?,?)", id, e.from_id, e.to_id);
+    } else {
+      seedSkillMap(db(), id);
+    }
   }
   return ok({ id, joinCode: jc });
 });

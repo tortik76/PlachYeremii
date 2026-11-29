@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/session";
+import { all } from "@/lib/db";
 import { Logo } from "@/components/Logo";
 import { RolePicker } from "./RolePicker";
 
@@ -8,6 +9,9 @@ export const dynamic = "force-dynamic";
 export default async function Landing() {
   const u = await currentUser();
   if (u) redirect(u.role === "teacher" ? "/teacher" : "/student");
+  const existing = all<{ id: string; role: string; name: string; color: string }>(
+    "SELECT id, role, name, color FROM users ORDER BY role DESC, name LIMIT 12",
+  );
   return (
     <main className="relative flex min-h-screen flex-col overflow-hidden">
       <div className="pointer-events-none absolute inset-0">
@@ -15,7 +19,7 @@ export default async function Landing() {
       </div>
       <header className="relative mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-6">
         <Logo />
-        <span className="rounded-full border border-line px-3 py-1 text-xs text-muted">Demo</span>
+        <span className="rounded-full border border-line px-3 py-1 text-xs text-muted">Mentora</span>
       </header>
 
       <section className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-6 pb-16 text-center">
@@ -29,7 +33,7 @@ export default async function Landing() {
           Mentora guides students with questions and step-by-step hints, and shows teachers exactly where the class gets stuck.
         </p>
 
-        <RolePicker />
+        <RolePicker users={existing} />
 
         <div className="mt-14 grid w-full grid-cols-1 gap-3 text-left sm:grid-cols-3">
           {[

@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { Check, FileText, ListChecks, Network, Pencil, Presentation, Sparkles, Trash2, Upload, X, Layers } from "lucide-react";
+import { Check, FileText, ListChecks, ListOrdered, Network, Pencil, Presentation, Sparkles, Trash2, Upload, X, Layers } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,7 +10,7 @@ import { Markdown } from "@/components/Markdown";
 import { UploadModal } from "@/components/UploadModal";
 import { CreateModal, type CreateKind } from "@/components/CreateModal";
 
-type Item = { id: string; set_id: string | null; skill_id: string | null; type: string; prompt: string; answer: string; options: { text: string; tag?: string }[]; explanation: string | null; source: string | null };
+type Item = { id: string; set_id: string | null; skill_id: string | null; type: string; prompt: string; answer: string; options: { text: string; tag?: string }[]; optionsJson: string | null; explanation: string | null; source: string | null };
 type SetT = { id: string; title: string; kind: string; assigned: boolean; total: number; approved: number; createdAt: number; source: string };
 type Tab = "queue" | "materials" | "quizzes" | "lessons";
 
@@ -146,7 +146,7 @@ export function ContentClient(p: {
           {p.sets.length === 0 && <div className="p-5 text-[13px] text-muted">No quizzes yet.</div>}
           {p.sets.map((s) => (
             <div key={s.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
-              {s.kind === "flashcards" ? <Layers className="h-[18px] w-[18px] text-faint" /> : <ListChecks className="h-[18px] w-[18px] text-faint" />}
+              {s.kind === "flashcards" ? <Layers className="h-[18px] w-[18px] text-faint" /> : s.kind === "parsons" ? <ListOrdered className="h-[18px] w-[18px] text-faint" /> : <ListChecks className="h-[18px] w-[18px] text-faint" />}
               <div className="min-w-0 flex-1">
                 <div className="text-[14px] font-medium">{s.title}</div>
                 <div className="text-[12px] text-muted">
@@ -237,6 +237,8 @@ function PendingItem({ it, skill, onAct, onSaved }: { it: Item; skill: string | 
   const [prompt, setPrompt] = useState(it.prompt);
   const [answer, setAnswer] = useState(it.answer);
   const [busy, setBusy] = useState(false);
+  const parsonsLines = it.type === "parsons" ? parseLines(it.answer) : [];
+  const parsonsDistractors = it.type === "parsons" ? (safeJson(it.optionsJson)?.distractors ?? []) : [];
   const save = async () => {
     setBusy(true);
     await api("/api/teacher/items", { action: "update", ids: [it.id], patch: { prompt, answer } });
@@ -247,7 +249,7 @@ function PendingItem({ it, skill, onAct, onSaved }: { it: Item; skill: string | 
   return (
     <Card className="p-5">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <Badge tone="accent">{it.type === "mcq" ? "Multiple choice" : it.type === "short" ? "Short answer" : "Flashcard"}</Badge>
+        <Badge tone="accent">{it.type === "mcq" ? "Multiple choice" : it.type === "short" ? "Short answer" : it.type === "parsons" ? "Code order" : "Flashcard"}</Badge>
         {skill && <Badge>{skill}</Badge>}
         {it.source && <span className="text-[11.5px] text-faint">{it.source}</span>}
       </div>
@@ -268,6 +270,32 @@ function PendingItem({ it, skill, onAct, onSaved }: { it: Item; skill: string | 
                   {o.tag && <span className="text-[11px] text-warn">{o.tag}</span>}
                 </div>
               ))}
+            </div>
+          ) : it.type === "parsons" ? (
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div>
+                <div className="mb-1.5 text-[11.5px] font-medium uppercase tracking-wide text-faint">Solution in order</div>
+                <div className="space-y-1">
+                  {parsonsLines.map((l, i) => (
+                    <div key={i} className="rounded-lg bg-good-soft px-3 py-1.5 font-mono text-[12.5px] text-fg-soft">
+                      <span className="mr-2 text-faint">{i + 1}.</span>
+                      {l}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              {parsonsDistractors.length > 0 && (
+                <div>
+                  <div className="mb-1.5 text-[11.5px] font-medium uppercase tracking-wide text-faint">Distractors (never correct)</div>
+                  <div className="space-y-1">
+                    {parsonsDistractors.map((l, i) => (
+                      <div key={i} className="rounded-lg bg-warn-soft px-3 py-1.5 font-mono text-[12.5px] text-fg-soft">
+                        {l}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="mt-3 rounded-lg bg-bg-soft px-3 py-2 text-[13px] text-fg-soft">
@@ -293,9 +321,11 @@ function PendingItem({ it, skill, onAct, onSaved }: { it: Item; skill: string | 
             <Button size="sm" variant="ghost" onClick={() => onAct("reject", [it.id])}>
               <Trash2 className="h-3.5 w-3.5" /> Reject
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => setEdit(true)}>
-              <Pencil className="h-3.5 w-3.5" /> Edit
-            </Button>
+            {it.type !== "parsons" && (
+              <Button size="sm" variant="ghost" onClick={() => setEdit(true)}>
+                <Pencil className="h-3.5 w-3.5" /> Edit
+              </Button>
+            )}
             <Button size="sm" variant="good" onClick={() => onAct("approve", [it.id])}>
               <Check className="h-3.5 w-3.5" /> Approve
             </Button>
@@ -304,4 +334,22 @@ function PendingItem({ it, skill, onAct, onSaved }: { it: Item; skill: string | 
       </div>
     </Card>
   );
+}
+
+function parseLines(s: string): string[] {
+  try {
+    const x = JSON.parse(s);
+    return Array.isArray(x) ? x.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+function safeJson(s: string | null): { distractors?: string[] } | null {
+  if (!s) return null;
+  try {
+    return JSON.parse(s);
+  } catch {
+    return null;
+  }
 }

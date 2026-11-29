@@ -96,6 +96,15 @@ const HELP_MSGS: [string, string, string][] = [
   ["s_kira", "a-largest", "All my tests pass except 'All negative' and I don't get why"],
 ];
 
+export function seedSkillMap(d: DatabaseSync, classId: string) {
+  const ins = d.prepare("INSERT INTO skills VALUES (?,?,?,?,?,?,?)");
+  const edge = d.prepare("INSERT INTO skill_edges VALUES (?,?,?)");
+  SKILLS.forEach((s, i) => {
+    ins.run(s.id, classId, s.name, s.description, s.col, s.row, i);
+    for (const p of s.prereqs) edge.run(classId, p, s.id);
+  });
+}
+
 export function seed(d: DatabaseSync) {
   const rng = mulberry32(20261128);
   const now = Date.now();
@@ -116,7 +125,7 @@ export function seed(d: DatabaseSync) {
       r("INSERT INTO skills VALUES (?,?,?,?,?,?,?)", s.id, DEMO_CLASS_ID, s.name, s.description, s.col, s.row, i);
       for (const p of s.prereqs) r("INSERT INTO skill_edges VALUES (?,?,?)", DEMO_CLASS_ID, p, s.id);
     });
-    for (const m of MISCONCEPTIONS) r("INSERT INTO misconceptions VALUES (?,?,?,?)", m.tag, m.skill, m.label, m.description);
+    for (const m of MISCONCEPTIONS) r("INSERT OR IGNORE INTO misconceptions VALUES (?,?,?,?)", m.tag, m.skill, m.label, m.description);
 
     for (const a of ASSIGNMENTS) {
       r(

@@ -1,15 +1,16 @@
 "use client";
 import clsx from "clsx";
-import { Layers, ListChecks, Network, Presentation } from "lucide-react";
+import { Layers, ListChecks, ListOrdered, Network, Presentation } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 import { Button, Dots, Input, Modal, Select } from "./ui";
 
-export type CreateKind = "flashcards" | "quiz" | "presentation" | "conceptmap";
+export type CreateKind = "flashcards" | "quiz" | "parsons" | "presentation" | "conceptmap";
 
 const KINDS: { k: CreateKind; icon: typeof Layers; label: string; text: string }[] = [
   { k: "flashcards", icon: Layers, label: "Flashcards", text: "Added to spaced review" },
   { k: "quiz", icon: ListChecks, label: "Practice quiz", text: "Multiple choice + explain" },
+  { k: "parsons", icon: ListOrdered, label: "Code order puzzles", text: "Drag shuffled lines into a working program" },
   { k: "presentation", icon: Presentation, label: "Interactive lesson", text: "Slides with check questions" },
   { k: "conceptmap", icon: Network, label: "Concept map", text: "See how ideas connect" },
 ];
@@ -129,7 +130,7 @@ export function CreateModal({
           {source === "topic" && <Input placeholder="e.g. while loops vs for loops" value={topic} onChange={(e) => setTopic(e.target.value)} />}
         </div>
 
-        {(kind === "flashcards" || kind === "quiz") && (
+        {(kind === "flashcards" || kind === "quiz" || kind === "parsons") && (
           <label className="block">
             <span className="mb-1.5 flex justify-between text-[12.5px] text-muted">
               How many <span className="text-fg">{n}</span>
@@ -137,7 +138,7 @@ export function CreateModal({
             <input type="range" min={4} max={12} value={n} onChange={(e) => setN(+e.target.value)} className="w-full" />
           </label>
         )}
-        {teacher && (kind === "flashcards" || kind === "quiz") && <p className="text-[12px] text-muted">Generated questions go to your review queue. Students only see them after you approve them.</p>}
+        {teacher && (kind === "flashcards" || kind === "quiz" || kind === "parsons") && <p className="text-[12px] text-muted">Generated questions go to your review queue. Students only see them after you approve them.</p>}
         {teacher && (kind === "presentation" || kind === "conceptmap") && <p className="text-[12px] text-muted">It opens when it's ready, and students in this class can find it in their Library.</p>}
         {err && <p className="text-sm text-bad">{err}</p>}
         <Button className="w-full" onClick={go} loading={busy} disabled={source === "topic" && !topic.trim()}>
