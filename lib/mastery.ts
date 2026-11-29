@@ -2,12 +2,33 @@
 
 export const BKT = { prior: 0.2, learn: 0.15, slip: 0.1, guess: 0.2 };
 
+export type EvidenceKind = "code" | "quiz" | "review" | "pretest" | "posttest";
+
+/**
+ * How far one observation may move mastery, by type of evidence. A graded coding assignment is the
+ * strongest evidence; a single quick-quiz answer counts less; a self-rated flashcard least (FSRS already
+ * handles its scheduling). `weight` scales the BKT step, `cap` limits the change from one observation:
+ * one quiz answer moves a skill by at most 5 points (a whole 8-question quiz by at most 40), one flashcard
+ * by at most 3. A completed assignment keeps the full BKT step.
+ */
+export const EVIDENCE: Record<EvidenceKind, { weight: number; cap: number }> = {
+  code: { weight: 1, cap: 1 },
+  pretest: { weight: 0.5, cap: 0.08 },
+  posttest: { weight: 0.5, cap: 0.08 },
+  quiz: { weight: 0.3, cap: 0.05 },
+  review: { weight: 0.2, cap: 0.03 },
+};
+
+const clampP = (x: number) => Math.min(0.995, Math.max(0.01, x));
+
 /**
  * Update P(mastery) after one observation. hintLevel gives partial credit for hinted correct answers.
  * `partial` (0..1, e.g. share of tests passed) softens multi-step observations like a whole program:
  * the evidence is a mix of "correct" and "wrong" posteriors, applied at 60% strength.
+ * `opts.credit` (0..1) is partial credit for a correct-but-effortful answer (a flashcard rated "Hard").
+ * `opts.weight` / `opts.cap` scale and limit the step (see EVIDENCE); defaults keep the full BKT step.
  */
-export function bktUpdate(p: number, correct: boolean, hintLevel = 0, partial?: number): number {
+export function bktUpdate(p: number, correct: boolean, hintLevel = 0, partial?: number, opts: { weight?: number; cap?: number; credit?: number } = {}): number {
   const { learn: T, slip: S, guess: G } = BKT;
   const post = (c: boolean) =>
     c ? (p * (1 - S)) / (p * (1 - S) + (1 - p) * G) : (p * S) / (p * S + (1 - p) * (1 - G));
@@ -15,14 +36,17 @@ export function bktUpdate(p: number, correct: boolean, hintLevel = 0, partial?: 
   if (!correct && partial != null) {
     const mixed = partial * post(true) + (1 - partial) * post(false);
     next = 0.6 * mixed + 0.4 * p;
-  } else if (correct && hintLevel > 0) {
-    const w = Math.max(0, 1 - 0.25 * hintLevel);
+  } else if (correct && (hintLevel > 0 || opts.credit != null)) {
+    const w = Math.max(0, Math.min(opts.credit ?? 1, 1 - 0.25 * hintLevel));
     next = w * post(true) + (1 - w) * p; // partial credit
   } else {
     next = post(correct);
   }
-  next = next + (1 - next) * T * (correct ? 1 : 0.5);
-  return Math.min(0.995, Math.max(0.01, next));
+  next = clampP(next + (1 - next) * T * (correct ? 1 : 0.5));
+  const weight = opts.weight ?? 1;
+  const cap = opts.cap ?? 1;
+  const delta = Math.max(-cap, Math.min(cap, weight * (next - p)));
+  return clampP(p + delta);
 }
 
 export type Level = "novice" | "developing" | "proficient";

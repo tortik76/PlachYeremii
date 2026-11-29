@@ -34,6 +34,12 @@ export const POST = route(async (req: Request, ctx: { params: Promise<{ id: stri
   const allPassed = total > 0 && passed === total;
   const wasCompleted = prev?.status === "completed";
   const attemptsNo = (prev?.attempts ?? 0) + 1;
+  // Running the starter code unchanged ("what happens if I press Run?") still counts for the hint ladder,
+  // but it isn't evidence about the student's skill: no graded attempt, no mastery change.
+  const norm = (s: string) => s.replace(/#.*$/gm, "").replace(/\s+/g, "");
+  const untouched = !allPassed && !!a.starter && norm(code) === norm(a.starter);
+  // The first *edited* run is the graded first try (earlier unchanged runs aren't logged as attempts).
+  const priorGraded = !!get("SELECT 1 FROM attempts WHERE student_id = ? AND assignment_id = ? AND kind = 'code' LIMIT 1", user.id, a.id);
 
   if (!prev) {
     run("INSERT INTO assignment_progress VALUES (?,?,?,?,?,?,?,?,?,?,?)", user.id, a.id, code, allPassed ? "completed" : "in_progress", 1, 0, null, passed, total, now, allPassed ? now : null);
@@ -59,9 +65,9 @@ export const POST = route(async (req: Request, ctx: { params: Promise<{ id: stri
     }
   }
 
-  // BKT: update on the first try and on the final success (step-level observations, like cognitive tutors)
-  const shouldUpdate = attemptsNo === 1 || (allPassed && !wasCompleted);
-  const m = recordAttempt({
+  // BKT: update on the first (edited) try and on the final success (step-level observations, like cognitive tutors)
+  const shouldUpdate = !priorGraded || (allPassed && !wasCompleted);
+  const m = untouched ? null : recordAttempt({
     studentId: user.id,
     kind: "code",
     skillId: a.skill_id,
@@ -78,7 +84,7 @@ export const POST = route(async (req: Request, ctx: { params: Promise<{ id: stri
 
   // Hypercorrection: confident errors get an early re-test of a related card
   let hypercorrection = false;
-  if (!allPassed && (confidence ?? 0) >= 4) {
+  if (!allPassed && !untouched && (confidence ?? 0) >= 4) {
     hypercorrection = true;
     const card = get<{ id: string }>("SELECT id FROM items WHERE skill_id = ? AND type = 'flashcard' AND approved = 1 ORDER BY RANDOM() LIMIT 1", a.skill_id);
     if (card) scheduleReview(user.id, card.id, 6 * 3600_000);

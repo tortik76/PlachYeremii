@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/session";
 import { all } from "@/lib/db";
+import { BLANK_STUDENT_ID, BLANK_TEACHER_ID, DEMO_STUDENT_ID, DEMO_TEACHER_ID } from "@/lib/constants";
 import { Logo } from "@/components/Logo";
 import { RolePicker } from "./RolePicker";
 
@@ -9,8 +10,12 @@ export const dynamic = "force-dynamic";
 export default async function Landing() {
   const u = await currentUser();
   if (u) redirect(u.role === "teacher" ? "/teacher" : "/student");
+  // "Continue as": accounts that actually signed in on this server, most recent first. The seeded classmates
+  // never sign in, and the demo/blank accounts already have their own buttons.
   const existing = all<{ id: string; role: string; name: string; color: string }>(
-    "SELECT id, role, name, color FROM users ORDER BY role DESC, name LIMIT 12",
+    `SELECT u.id, u.role, u.name, u.color FROM users u JOIN user_prefs p ON p.user_id = u.id AND p.key = 'last_login'
+     WHERE u.id NOT IN (?, ?, ?, ?) ORDER BY CAST(p.value AS INTEGER) DESC LIMIT 12`,
+    DEMO_STUDENT_ID, DEMO_TEACHER_ID, BLANK_STUDENT_ID, BLANK_TEACHER_ID,
   );
   return (
     <main className="relative flex min-h-screen flex-col overflow-hidden">

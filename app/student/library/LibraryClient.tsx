@@ -1,5 +1,5 @@
 "use client";
-import { Bot, FileText, ImageIcon, Layers, ListChecks, MoreHorizontal, Network, PenLine, Presentation, Sparkles, Trash2, Upload } from "lucide-react";
+import { Bot, FileText, ImageIcon, Layers, ListChecks, ListOrdered, MoreHorizontal, Network, PenLine, Presentation, Sparkles, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -33,14 +33,14 @@ export function LibraryClient({
   const created = [
     ...decks.map((d) => ({ ...d, type: "deck" as const })),
     ...maps.map((m) => ({ ...m, type: "map" as const })),
-    ...sets.map((s) => ({ ...s, type: s.kind === "flashcards" ? ("cards" as const) : ("quiz" as const) })),
+    ...sets.map((s) => ({ ...s, type: s.kind === "flashcards" ? ("cards" as const) : s.kind === "parsons" ? ("parsons" as const) : ("quiz" as const) })),
   ].sort((a, b) => b.created_at - a.created_at);
 
   const onCreated = (kind: CreateKind, r: { setId?: string; id?: string }) => {
     if (kind === "presentation" && r.id) router.push(`/student/library/deck/${r.id}`);
     else if (kind === "conceptmap" && r.id) router.push(`/student/library/map/${r.id}`);
     else if (kind === "flashcards" && r.setId) router.push(`/student/practice/review?set=${r.setId}`);
-    else if (kind === "quiz" && r.setId) router.push(`/student/practice/quiz/${r.setId}`);
+    else if ((kind === "quiz" || kind === "parsons") && r.setId) router.push(`/student/practice/quiz/${r.setId}`);
   };
 
   return (
@@ -109,6 +109,7 @@ export function LibraryClient({
                   map: { icon: Network, href: `/student/library/map/${c.id}`, label: "Concept map" },
                   cards: { icon: Layers, href: `/student/practice/review?set=${c.id}`, label: "Flashcards" },
                   quiz: { icon: ListChecks, href: `/student/practice/quiz/${c.id}`, label: "Quiz" },
+                  parsons: { icon: ListOrdered, href: `/student/practice/quiz/${c.id}`, label: "Code order puzzles" },
                 }[c.type];
                 return (
                   <Link key={c.type + c.id} href={meta.href} className="group flex items-center gap-4 px-5 py-3.5 first:rounded-t-2xl last:rounded-b-2xl hover:bg-surface-2">

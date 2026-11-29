@@ -11,7 +11,7 @@ const BLANK_USERS = [
   [BLANK_TEACHER_ID, "teacher", "New Teacher", "#f2b14c"],
 ] as const;
 
-const DB_DIR = path.join(process.cwd(), "data");
+const DB_DIR = process.env.MENTORA_DATA_DIR || path.join(process.cwd(), "data");
 const DB_FILE = path.join(DB_DIR, "mentora.db");
 
 const SCHEMA = `
