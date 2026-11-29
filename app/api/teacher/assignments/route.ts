@@ -2,6 +2,7 @@ import { chatJSON } from "@/lib/ai";
 import { all, get, run, uid } from "@/lib/db";
 import { apiUser } from "@/lib/session";
 import { bad, ok, route } from "@/lib/api";
+import { verifyPython } from "@/lib/python-grader";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -41,6 +42,10 @@ export const POST = route(async (req: Request) => {
   if (b.action === "publish") {
     const d = b.draft as Draft;
     if (!d?.title || !d?.tests?.length || !d?.solution) return bad("Draft is incomplete");
+    // The browser check gates the Publish button; re-check on the server so a draft whose reference solution fails its own tests is never published.
+    const check = await verifyPython(String(d.solution), d.tests.map((t) => ({ name: String(t?.name ?? ""), code: String(t?.code ?? "") })));
+    const failing = check.filter((r) => !r.passed).map((r) => r.name);
+    if (failing.length) return bad(`The reference solution fails ${failing.length === 1 ? "a test" : "some tests"} (${failing.join(", ")}). Regenerate the draft before publishing.`, 422);
     const id = uid("a_");
     const now = Date.now();
     run(

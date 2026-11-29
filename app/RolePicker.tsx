@@ -3,15 +3,18 @@ import { GraduationCap, Presentation, ArrowRight, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/client";
+import { Button, Input, Modal } from "@/components/ui";
+
+type Role = "student" | "teacher";
 
 export function RolePicker() {
   const router = useRouter();
-  const [role, setRole] = useState<"student" | "teacher">("student");
+  const [asking, setAsking] = useState<Role | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  const go = async (payload: { role: "student" | "teacher"; name?: string; blank?: boolean }, key: string) => {
+  const go = async (payload: { role: Role; name?: string; demo?: boolean }, key: string) => {
     setBusy(key);
     setErr(null);
     try {
@@ -24,18 +27,32 @@ export function RolePicker() {
     }
   };
 
+  const open = (r: Role) => {
+    setErr(null);
+    setName("");
+    setAsking(r);
+  };
+  const close = () => {
+    if (busy) return;
+    setAsking(null);
+    setErr(null);
+  };
+  const submit = () => {
+    if (asking && name.trim().length >= 2) void go({ role: asking, name }, "name");
+  };
+
   const opts = [
-    { role: "student" as const, icon: GraduationCap, title: "I'm a student", text: "Continue as Alex · Python Foundations" },
-    { role: "teacher" as const, icon: Presentation, title: "I'm a teacher", text: "Continue as Ms. Novak · class 10B" },
+    { role: "student" as const, icon: GraduationCap, title: "I'm a student", text: "Start learning with a new account" },
+    { role: "teacher" as const, icon: Presentation, title: "I'm a teacher", text: "Create a class with a new account" },
   ];
 
   return (
     <div className="mt-10 w-full animate-rise" style={{ animationDelay: "120ms" }}>
-      <div className="mx-auto grid w-full max-w-md grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="mx-auto grid w-full max-w-xl grid-cols-1 gap-3 sm:grid-cols-2">
         {opts.map(({ role: r, icon: Icon, title, text }) => (
           <button
             key={r}
-            onClick={() => go({ role: r }, r)}
+            onClick={() => open(r)}
             disabled={!!busy}
             className="group flex items-center gap-4 rounded-xl border border-line bg-surface p-5 text-left transition-colors hover:border-accent/40 hover:bg-surface-2 disabled:opacity-60"
           >
@@ -44,68 +61,64 @@ export function RolePicker() {
             </div>
             <div className="min-w-0 flex-1">
               <div className="font-semibold">{title}</div>
-              <div className="mt-0.5 truncate text-[13px] text-muted">{text}</div>
+              <div className="mt-0.5 text-[13px] text-muted">{text}</div>
             </div>
-            {busy === r ? <Loader2 className="h-5 w-5 animate-spin text-muted" /> : <ArrowRight className="h-5 w-5 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-fg" />}
+            <ArrowRight className="h-5 w-5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-fg" />
           </button>
         ))}
       </div>
 
-      <div className="mx-auto mt-5 w-full max-w-md">
-        <div className="mb-2 flex justify-center gap-1.5">
+      <div className="mx-auto mt-7 flex w-full max-w-xl flex-col items-center gap-2.5">
+        <p className="text-[13px] text-muted">You can also try Mentora out with pre-made example accounts:</p>
+        <div className="flex flex-wrap justify-center gap-2">
           {(["student", "teacher"] as const).map((r) => (
             <button
               key={r}
-              onClick={() => setRole(r)}
+              onClick={() => go({ role: r, demo: true }, `demo-${r}`)}
               disabled={!!busy}
-              className={`rounded-md border px-3 py-1.5 text-[12.5px] capitalize transition-colors disabled:opacity-60 ${role === r ? "border-accent/40 bg-accent-soft text-fg" : "border-line text-muted hover:text-fg"}`}
+              className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-[13px] text-fg-soft transition-colors hover:border-accent/40 hover:text-fg disabled:opacity-60"
             >
-              {r}
+              {busy === `demo-${r}` && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {r === "student" ? "Example student · Alex" : "Example teacher · Ms. Novak"}
             </button>
           ))}
         </div>
+        <p className="text-xs text-faint">Both are in a Python class of 10 students with a few weeks of history.</p>
+      </div>
+
+      {err && !asking && <p className="mt-3 text-sm text-bad">{err}</p>}
+
+      <Modal open={asking !== null} onClose={close} title={asking === "teacher" ? "Welcome, teacher" : "Welcome to Mentora"}>
         <form
-          className="flex gap-2"
+          className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (name.trim().length >= 2) void go({ role, name }, "name");
+            submit();
           }}
         >
-          <input
+          <label className="block text-sm text-muted" htmlFor="login-name">
+            What's your name?
+          </label>
+          <Input
+            id="login-name"
+            autoFocus
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder={role === "teacher" ? "Your name, e.g. Ms. Novak" : "Your name, e.g. Alex Rivera"}
+            placeholder={asking === "teacher" ? "e.g. Ms. Novak" : "e.g. Alex Rivera"}
             maxLength={40}
-            className="h-12 w-full rounded-md border border-line bg-surface px-4 text-[15px] outline-none placeholder:text-faint focus:border-accent/60"
           />
-          <button
-            type="submit"
-            disabled={busy !== null || name.trim().length < 2}
-            className="inline-flex h-12 shrink-0 items-center gap-2 rounded-md bg-accent px-5 font-medium text-white transition-colors hover:bg-accent-strong disabled:opacity-50"
-          >
-            {busy === "name" ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowRight className="h-5 w-5" />}
-          </button>
+          <p className="text-[12px] text-faint">
+            {asking === "teacher"
+              ? "New here? You'll get an empty account and create your first class."
+              : "New here? You'll get an empty account and join your class with a code from your teacher."}{" "}
+            Been here before? Enter the same name to pick up where you left off.
+          </p>
+          {err && <p className="text-sm text-bad">{err}</p>}
+          <Button type="submit" className="w-full" loading={busy === "name"} disabled={name.trim().length < 2}>
+            Continue
+          </Button>
         </form>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[13px] text-muted">
-        <span>Or start from scratch with an empty account:</span>
-        {(["student", "teacher"] as const).map((r) => (
-          <button
-            key={r}
-            onClick={() => go({ role: r, blank: true }, `blank-${r}`)}
-            disabled={!!busy}
-            className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-fg-soft transition-colors hover:border-accent/40 hover:text-fg disabled:opacity-60"
-          >
-            {busy === `blank-${r}` && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Blank {r}
-          </button>
-        ))}
-      </div>
-
-      {err && <p className="mt-3 text-sm text-bad">{err}</p>}
-
-      <p className="mt-5 text-center text-xs text-faint">No sign-up needed. Demo accounts come with a seeded class, blank accounts start empty — and your own name always creates your own account.</p>
+      </Modal>
     </div>
   );
 }

@@ -55,9 +55,9 @@ export function skillByText(classId: string, text: string): string | null {
   return best;
 }
 
-export async function guard(solution: string, task: string, reply: string): Promise<{ leak: boolean; reason: string }> {
+export async function guard(solution: string, task: string, reply: string, socraticOnly = false): Promise<{ leak: boolean; reason: string }> {
   try {
-    const g = guardrailPrompt(solution, reply, task);
+    const g = guardrailPrompt(solution, reply, task, socraticOnly);
     const res = await chatJSON<{ leak: boolean; severity: string; reason: string }>({
       messages: [
         { role: "system", content: g.system },
@@ -75,12 +75,12 @@ export async function guard(solution: string, task: string, reply: string): Prom
 }
 
 /** Generates a reply and, when a secret solution exists, audits + regenerates until safe. */
-export async function guardedReply(messages: Msg[], secret: { solution: string; task: string } | null, maxTokens = 900): Promise<{ text: string; guard: GuardInfo }> {
+export async function guardedReply(messages: Msg[], secret: { solution: string; task: string; socraticOnly?: boolean } | null, maxTokens = 900): Promise<{ text: string; guard: GuardInfo }> {
   let text = await chat({ messages, temperature: 0.6, maxTokens });
   const info: GuardInfo = { checked: !!secret, leaked: false, regenerated: 0 };
   if (!secret) return { text, guard: info };
   for (let i = 0; i < 2; i++) {
-    const g = await guard(secret.solution, secret.task, text);
+    const g = await guard(secret.solution, secret.task, text, secret.socraticOnly);
     if (!g.leak) return { text, guard: info };
     info.leaked = true;
     info.reason = g.reason;
@@ -98,7 +98,7 @@ export async function guardedReply(messages: Msg[], secret: { solution: string; 
       maxTokens,
     });
   }
-  const final = await guard(secret.solution, secret.task, text);
+  const final = await guard(secret.solution, secret.task, text, secret.socraticOnly);
   if (final.leak) {
     text = "I can't hand you the solution — that wouldn't help you on the test. 🙂 Let's take one small step instead: **what does your code do right now, line by line?** Tell me what you expect versus what you see.";
   }
@@ -162,7 +162,7 @@ export async function tutorTurn(o: {
     { role: "user", content: o.message },
   ];
 
-  const { text, guard: g } = await guardedReply(messages, a ? { solution: a.solution, task: a.prompt_md } : null);
+  const { text, guard: g } = await guardedReply(messages, a ? { solution: a.solution, task: a.prompt_md, socraticOnly: a.policy === "socratic-only" } : null);
 
   const cited = new Set([...text.matchAll(/\[S(\d+)\]/g)].map((m) => +m[1]));
   const citations: Citation[] = hits

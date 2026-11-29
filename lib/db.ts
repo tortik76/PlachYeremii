@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { seed } from "./seed";
+import { RETIRED_DEMO_STUDENTS, seed } from "./seed";
 import { addSkillsToClass } from "./skills";
 import { BLANK_STUDENT_ID, BLANK_TEACHER_ID } from "./constants";
 
@@ -47,7 +47,7 @@ CREATE INDEX IF NOT EXISTS idx_chunks_material ON chunks(material_id);
 
 type G = typeof globalThis & { __mentoraDb?: DatabaseSync; __mentoraMig?: number };
 
-const MIGRATION_VERSION = 4;
+const MIGRATION_VERSION = 5;
 
 /** Idempotent upgrades for databases created by earlier versions (keeps existing demo data). */
 function migrate(d: DatabaseSync) {
@@ -75,6 +75,22 @@ function migrate(d: DatabaseSync) {
   }
   // v4: completely empty accounts for testing the from-scratch experience
   for (const [id, role, name, color] of BLANK_USERS) d.prepare("INSERT OR IGNORE INTO users VALUES (?,?,?,?,1)").run(id, role, name, color);
+  // v5: the example class shrank from 24 to 10 students; remove the retired seeded students and all their data
+  const retired = RETIRED_DEMO_STUDENTS.map(() => "?").join(",");
+  if ((d.prepare(`SELECT COUNT(*) AS c FROM users WHERE id IN (${retired})`).get(...RETIRED_DEMO_STUDENTS) as { c: number }).c > 0) {
+    d.exec("BEGIN");
+    try {
+      d.prepare(`DELETE FROM messages WHERE chat_id IN (SELECT id FROM chats WHERE student_id IN (${retired}))`).run(...RETIRED_DEMO_STUDENTS);
+      for (const t of ["enrollments", "assignment_progress", "attempts", "mastery", "reviews", "sessions", "chats", "help_requests", "exit_tickets", "test_results", "roadmaps"])
+        d.prepare(`DELETE FROM ${t} WHERE student_id IN (${retired})`).run(...RETIRED_DEMO_STUDENTS);
+      d.prepare(`DELETE FROM user_prefs WHERE user_id IN (${retired})`).run(...RETIRED_DEMO_STUDENTS);
+      d.prepare(`DELETE FROM users WHERE id IN (${retired})`).run(...RETIRED_DEMO_STUDENTS);
+      d.exec("COMMIT");
+    } catch (e) {
+      d.exec("ROLLBACK");
+      throw e;
+    }
+  }
 }
 
 export function db(): DatabaseSync {

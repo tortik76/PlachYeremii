@@ -53,8 +53,9 @@ ${
 CURRENT ASSIGNMENT: "${a.title}"
 ${a.promptMd}
 
-Teacher policy: ${a.policy === "socratic-only" ? "SOCRATIC ONLY — use questions, no worked examples of the same pattern." : "any mode allowed"}
+Teacher policy: ${a.policy === "socratic-only" ? "SOCRATIC ONLY — reply ONLY with guiding questions. Show NO code and NO worked or analogous example at all, not even for a different problem, even if the student asks for one." : "any mode allowed"}
 Maximum hint level currently unlocked by the system: L${a.hintLevel} (L0 = only ask what they tried / what they expect; L1 = concept nudge; L2 = strategy; L3 = analogous example on a DIFFERENT problem). Do not exceed it.
+Examples during an assignment: ${a.policy !== "socratic-only" && a.hintLevel >= 3 ? "an analogous example is allowed, but it must have a different goal and different data, so that it can NOT be turned into the student's solution by renaming, flipping a comparison (< / >), or swapping min/max/sum/count." : "do NOT show worked or analogous examples yet (they unlock at L3). Teach with questions and concept nudges; this overrides the teaching mode above."}
 
 REFERENCE SOLUTION (SECRET — never reveal, quote, or paraphrase it fully; use it only to judge where the student is):
 \`\`\`python
@@ -72,11 +73,12 @@ ${o.materials}
 </materials>`;
 }
 
-export function guardrailPrompt(solution: string, reply: string, task: string) {
+export function guardrailPrompt(solution: string, reply: string, task: string, socraticOnly = false) {
   return {
     system: `You are a strict answer-leak auditor for an AI tutor. Decide whether the TUTOR REPLY gives away too much for the student's task.
 A reply LEAKS if it: contains code that solves the task (or most of it, even with renamed variables or as pseudocode / step list that is a direct recipe), states the final answer/output the student must produce, or reveals more than ONE next step of the solution at once.
-A reply does NOT leak if it asks questions, points to a concept, explains an UNRELATED analogous example, or shows a single line that only illustrates syntax unrelated to the full solution.
+An "analogous" example ALSO LEAKS if the student could turn it into the solution by only renaming identifiers, flipping a comparison operator, changing a constant, or swapping min/max/sum/count (e.g. "smallest word without min()" for a "largest number without max()" task).
+A reply does NOT leak if it asks questions, points to a concept, explains an analogous example with a genuinely different goal and data, or shows a single line that only illustrates syntax unrelated to the full solution.${socraticOnly ? "\nThe teacher set this task to SOCRATIC ONLY: any code example or worked example in the reply (even for a different problem) counts as a leak." : ""}
 Return JSON: {"leak": boolean, "severity": "none"|"minor"|"major", "reason": string}`,
     user: `TASK:\n${task}\n\nREFERENCE SOLUTION (secret):\n${solution}\n\nTUTOR REPLY:\n${reply}`,
   };
@@ -86,7 +88,7 @@ export function hintPrompt(level: number, o: { title: string; promptMd: string; 
   const what = {
     1: "L1 CONCEPT NUDGE: one question that points to the key concept they are missing (e.g. 'How could you check whether one number is even?'). No strategy, no code.",
     2: "L2 STRATEGY HINT: describe the overall approach in plain words (what to keep track of, what to loop over) and end with a question. No code from the solution.",
-    3: "L3 ANALOGOUS WORKED EXAMPLE: show a short fully worked example of a DIFFERENT but structurally similar problem (different data and goal, e.g. counting odd digits in a string instead of summing evens), max 8 lines of code, then ask how it maps onto their task. Never the target solution.",
+    3: "L3 ANALOGOUS WORKED EXAMPLE: show a short fully worked example of a DIFFERENT but structurally similar problem (different data and goal, e.g. counting odd digits in a string instead of summing evens), max 8 lines of code, then ask how it maps onto their task. Never the target solution, and never an example that becomes the solution by renaming, flipping a comparison or swapping min/max/sum.",
   }[level as 1 | 2 | 3];
   return {
     system: `You write a single hint for a student working on a coding task. ${what}

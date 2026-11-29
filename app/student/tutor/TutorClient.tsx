@@ -10,10 +10,13 @@ import { Dots } from "@/components/ui";
 
 type Skill = { id: string; name: string; p: number };
 
-const SUGGEST: Record<string, string[]> = {
-  default: ["Why does range(5) stop at 4?", "Quiz me on what we covered this week", "What's the difference between print and return?"],
-  teachback: ["Let me explain what a for loop does", "I'll teach you how return works", "Let me explain accumulators"],
-};
+/** Starter questions built from the student's own unlocked skills (weakest first), so they always match their class. None without skills. */
+function suggestions(skills: Skill[], teachback: boolean): string[] {
+  const names = [...skills].sort((a, b) => a.p - b.p).slice(0, 3).map((s) => s.name);
+  if (teachback) return names.map((n) => `Let me explain ${n} to you`);
+  const templates = [(n: string) => `Help me understand ${n}`, (n: string) => `Quiz me on ${n}`, (n: string) => `What's a common mistake with ${n}?`];
+  return names.map((n, i) => templates[i](n));
+}
 
 function Dropdown<T extends string>({ value, options, onChange, label, align = "left" }: { value: T; options: { id: T; label: string; blurb?: string }[]; onChange: (v: T) => void; label: string; align?: "left" | "right" }) {
   const [open, setOpen] = useState(false);
@@ -218,7 +221,7 @@ export function TutorClient({ name, skills, initialSkill, initialMode, initialCh
               </>
             )}
             <div className="mt-7 flex w-full max-w-md flex-col gap-2">
-              {(teachback ? SUGGEST.teachback : SUGGEST.default).map((s) => (
+              {suggestions(skills, teachback).map((s) => (
                 <button key={s} onClick={() => send(s)} className="rounded-lg border border-line bg-surface px-4 py-3 text-left text-[13.5px] text-fg-soft transition-colors hover:border-accent/40 hover:text-fg">
                   {s}
                 </button>

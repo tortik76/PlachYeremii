@@ -35,6 +35,12 @@ type ChatOpts = {
   timeoutMs?: number;
 };
 
+// Request timeouts. Replies normally arrive in 1–10 s, so fail fast instead of leaving a page spinning for minutes.
+// Override with AI_TIMEOUT_MS (plain requests) / AI_STREAM_TIMEOUT_MS (time to the first streamed byte).
+const ms = (v: string | undefined, d: number) => (Number(v) > 0 ? Number(v) : d);
+const TIMEOUT_MS = ms(process.env.AI_TIMEOUT_MS, 40_000);
+const STREAM_TIMEOUT_MS = ms(process.env.AI_STREAM_TIMEOUT_MS, 30_000);
+
 // The gateway allows 8 parallel requests per key. Keep a shared queue below that and retry 429s.
 const MAX_PARALLEL = 6;
 type G = typeof globalThis & { __aiSlots?: { active: number; queue: (() => void)[] } };
@@ -52,7 +58,7 @@ function release() {
   else slots.active--;
 }
 
-async function post(pathname: string, body: unknown, timeoutMs = 90_000, stream = false) {
+async function post(pathname: string, body: unknown, timeoutMs = TIMEOUT_MS, stream = false) {
   const { base, key } = env();
   for (let attempt = 0; ; attempt++) {
     await acquire();
@@ -144,6 +150,9 @@ export async function chatJSON<T = any>(o: Omit<ChatOpts, "json">): Promise<T> {
       return parseJSONLoose<T>(raw);
     } catch (e) {
       lastErr = e;
+      // Retry only malformed/empty answers. A timeout or a gateway error would just double the wait.
+      const m = e instanceof Error ? `${e.name} ${e.message}` : String(e);
+      if (/abort|timeout|AI request failed|AI is busy|not configured/i.test(m)) break;
     }
   }
   throw lastErr;
@@ -163,7 +172,7 @@ export function parseJSONLoose<T>(raw: string): T {
 
 /** Streams plain text deltas (content only). */
 export async function chatStream(o: ChatOpts): Promise<ReadableStream<Uint8Array>> {
-  const res = await post("/chat/completions", body(o, true), o.timeoutMs ?? 120_000, true);
+  const res = await post("/chat/completions", body(o, true), o.timeoutMs ?? STREAM_TIMEOUT_MS, true);
   const reader = res.body!.getReader();
   const dec = new TextDecoder();
   const enc = new TextEncoder();
@@ -211,7 +220,7 @@ export async function embed(texts: string[]): Promise<number[][]> {
   const out: number[][] = [];
   for (let i = 0; i < texts.length; i += 32) {
     const batch = texts.slice(i, i + 32).map((t) => t.slice(0, 8000));
-    const res = await post("/embeddings", { model: EMBED_MODEL, input: batch }, 60_000);
+    const res = await post("/embeddings", { model: EMBED_MODEL, input: batch }, Math.min(TIMEOUT_MS, 30_000));
     const data = await res.json();
     for (const d of data.data) out.push(d.embedding);
   }

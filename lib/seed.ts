@@ -3,7 +3,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { createEmptyCard, fsrs, Rating, type Grade } from "ts-fsrs";
 import { ASSIGNMENTS, COURSE_NOTES, COURSE_NOTES_TITLE, ITEMS, MISCONCEPTIONS, SKILLS } from "./curriculum";
 import { bktUpdate, BKT } from "./mastery";
-import { DAY, DEMO_CLASS_ID, DEMO_STUDENT_ID, DEMO_TEACHER_ID } from "./constants";
+import { BLANK_STUDENT_ID, BLANK_TEACHER_ID, DAY, DEMO_CLASS_ID, DEMO_STUDENT_ID, DEMO_TEACHER_ID } from "./constants";
 
 function mulberry32(a: number) {
   return () => {
@@ -15,6 +15,7 @@ function mulberry32(a: number) {
   };
 }
 
+// The example class is kept small (10 students) so the dashboards stay readable in a demo.
 const STUDENTS: [string, string, number][] = [
   // id, name, ability (-2..2)
   [DEMO_STUDENT_ID, "Alex Rivera", 0.2],
@@ -25,23 +26,15 @@ const STUDENTS: [string, string, number][] = [
   ["s_emma", "Emma Horváth", 1.1],
   ["s_felix", "Felix Wagner", -1.4],
   ["s_grace", "Grace Lee", 1.7],
-  ["s_hugo", "Hugo Petit", 0.1],
-  ["s_isla", "Isla Murphy", -0.6],
-  ["s_jonas", "Jonas Weber", 0.4],
   ["s_kira", "Kira Tóth", -1.1],
-  ["s_liam", "Liam Nagy", 0.8],
-  ["s_maya", "Maya Patel", 1.3],
-  ["s_noah", "Noah Fischer", -0.2],
-  ["s_olivia", "Olivia Brown", 0.5],
   ["s_peter", "Peter Varga", -1.7],
-  ["s_quinn", "Quinn Davis", 0.0],
-  ["s_rosa", "Rosa García", 0.9],
-  ["s_sami", "Sami Ahmed", -0.5],
-  ["s_tara", "Tara Molnár", 0.3],
-  ["s_umar", "Umar Khan", -0.8],
-  ["s_vera", "Vera Kiss", 1.0],
-  ["s_zoe", "Zoe Clarke", -0.1],
 ];
+
+/** Every account the seed creates (example teacher + students, and the empty accounts). Never reachable by typing a name. */
+export const SEEDED_USER_IDS: string[] = [DEMO_TEACHER_ID, BLANK_STUDENT_ID, BLANK_TEACHER_ID, ...STUDENTS.map(([id]) => id)];
+
+/** Students of earlier, larger versions of the example class (removed from existing databases by a migration). */
+export const RETIRED_DEMO_STUDENTS = ["s_hugo", "s_isla", "s_jonas", "s_liam", "s_maya", "s_noah", "s_olivia", "s_quinn", "s_rosa", "s_sami", "s_tara", "s_umar", "s_vera", "s_zoe"];
 
 const COLORS = ["#8b7bff", "#3ccf8e", "#f2b14c", "#5aa9ff", "#f2616b", "#c084fc", "#2dd4bf", "#fb923c", "#f472b6", "#a3e635"];
 
@@ -88,7 +81,7 @@ const EXIT_TICKETS: [string, string][] = [
 ];
 
 // Students who haven't been active for a while (for realistic "needs attention" data)
-const INACTIVE: Record<string, number> = { s_ben: 6, s_umar: 5, s_daniel: 8, s_zoe: 5 };
+const INACTIVE: Record<string, number> = { s_ben: 6, s_daniel: 8 };
 
 const HELP_MSGS: [string, string, string][] = [
   ["s_felix", "a-sum-evens", "I've tried 5 times and my total is always the last even number. Hints didn't help."],
